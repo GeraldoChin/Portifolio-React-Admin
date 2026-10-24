@@ -68,6 +68,8 @@ const projects = [
   },
 ];
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+
 function TechPill({ name }) {
   const tech = TECH_MAP[name];
   if (!tech) return null;
@@ -289,7 +291,7 @@ function ProjectCard({ project, index, onOpen }) {
   const inView  = useInView(cardRef, { once: true, margin: "-80px" });
 
   const imageSrc = project.image
-    ? `/assets/${project.image}`
+    ? (project.image.startsWith("http") ? project.image : `/assets/${project.image}`)
     : `/assets/placeholder.jpg`;
 
   return (
@@ -350,9 +352,22 @@ function ProjectCard({ project, index, onOpen }) {
 export default function Works() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
+  const [projectList, setProjectList] = useState(projects);
 
-  const filters = ["All", ...new Set(projects.map(p => p.category))];
-  const filteredProjects = projects.filter(
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/projects`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API indisponível")))
+      .then((items) => setProjectList(items.map((item) => ({
+        ...item,
+        image: item.imageUrl || null,
+        images: item.imageUrl ? [item.imageUrl] : [],
+        techs: item.techs || [],
+      }))))
+      .catch(() => {});
+  }, []);
+
+  const filters = ["All", ...new Set(projectList.map(p => p.category))];
+  const filteredProjects = projectList.filter(
     p => activeFilter === "All" || p.category === activeFilter
   );
 

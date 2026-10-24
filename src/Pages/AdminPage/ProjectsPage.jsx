@@ -16,13 +16,30 @@ import {
   ResponsiveContainer
 } from "recharts";
 
-const API_URL = "http://localhost:5000/api/projects";
-const UPLOADS_URL = "http://localhost:5000/uploads";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5001/api"}/projects`;
+
+async function projectRequest(url, options = {}) {
+  const token = sessionStorage.getItem("portfolio_admin_token");
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...(options.headers || {}), Authorization: `Bearer ${token}` },
+  });
+  if (response.status === 401) {
+    sessionStorage.removeItem("portfolio_admin_token");
+    window.location.assign("/admin");
+  }
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new Error(result.message || "Não foi possível concluir a operação.");
+  }
+  return response.status === 204 ? null : response.json();
+}
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -36,10 +53,12 @@ export default function ProjectsPage() {
   const fetchProjects = async () => {
     try {
       const res = await fetch(API_URL);
+      if (!res.ok) throw new Error("Não foi possível carregar os projetos.");
       const data = await res.json();
       setProjects(data);
     } catch (err) {
       console.error(err);
+      setError(err.message || "Não foi possível carregar os projetos.");
     }
   };
 
@@ -97,12 +116,12 @@ export default function ProjectsPage() {
 
     try {
       if (editingProject) {
-        await fetch(`${API_URL}/${editingProject.id}`, {
-          method: "PUT",
+        await projectRequest(`${API_URL}/${editingProject.id}`, {
+          method: "PATCH",
           body: data
         });
       } else {
-        await fetch(API_URL, {
+        await projectRequest(API_URL, {
           method: "POST",
           body: data
         });
@@ -112,6 +131,7 @@ export default function ProjectsPage() {
       fetchProjects();
     } catch (err) {
       console.error("Erro ao salvar projeto:", err);
+      setError(err.message || "Erro ao salvar projeto.");
     }
   };
 
@@ -120,10 +140,11 @@ export default function ProjectsPage() {
     if (!confirm("Deseja realmente excluir este projeto?")) return;
 
     try {
-      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await projectRequest(`${API_URL}/${id}`, { method: "DELETE" });
       fetchProjects();
     } catch (err) {
       console.error("Erro ao deletar projeto:", err);
+      setError(err.message || "Erro ao apagar projeto.");
     }
   };
 
@@ -156,6 +177,7 @@ export default function ProjectsPage() {
           <FaPlus /> Novo Projeto
         </button>
       </div>
+      {error && <p role="alert" className="rounded-lg bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
 
       {/* Cards + Gráfico */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -190,9 +212,9 @@ export default function ProjectsPage() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map(p => (
           <div key={p.id} className="bg-gray-900/80 rounded-xl overflow-hidden">
-            {p.image && (
+            {(p.imageUrl || p.image) && (
               <img
-                src={`${UPLOADS_URL}/${p.image}`}
+                src={p.imageUrl || p.image}
                 alt={p.title}
                 className="w-full h-40 object-cover"
               />

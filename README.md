@@ -5,17 +5,17 @@
 A API fica em `backend/`. O site React pode ser publicado na Vercel; publique a API NestJS e o PostgreSQL na Railway. As imagens são enviadas pelo backend para o Cloudinary, e a base guarda a URL e o identificador do ficheiro.
 
 1. Instale as dependências com `npm install --prefix backend`.
-2. Copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, as três variáveis do Cloudinary e `ADMIN_API_KEY` com valores secretos.
+2. Copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, as três variáveis do Cloudinary, `ADMIN_USERNAME`, `ADMIN_PASSWORD` e um `JWT_SECRET` aleatório com pelo menos 32 caracteres.
 3. Crie a base PostgreSQL e aplique a migração: `npm --prefix backend run prisma:migrate:dev -- --name init`.
-4. Inicie a API com `npm run backend:dev`.
+4. Inicie a API com `npm run backend:dev` (porta local 5001; o `server.js` atual mantém a porta 5000 para o formulário de contacto).
 
-A API expõe `GET /api/projects` e `GET /api/projects/:id` publicamente. Criar, editar e apagar projetos exige o header `x-admin-key` com o valor de `ADMIN_API_KEY`. O painel existente ainda não tem autenticação; não coloque essa chave numa variável `VITE_*`, pois ela ficaria visível no navegador. Configure autenticação administrativa antes de ligar as ações de escrita do painel.
+ A API expõe `GET /api/projects` e `GET /api/projects/:id` publicamente. O painel `/admin` inicia sessão em `POST /api/auth/login` e mantém o token apenas durante a sessão do navegador. Criar, editar e apagar projetos exige `Authorization: Bearer <token>`. As credenciais e o segredo de assinatura ficam só no servidor.
 
 Na Railway, defina `Root Directory` como `backend`, use `npm run build` como build e `npm run start:prod` como início. Configure as variáveis de ambiente e execute `npm run prisma:migrate` após deploys com migrações. Na Vercel, publique o frontend e defina `WEB_ORIGIN` na Railway com a origem do site.
 
 As credenciais do Cloudinary partilhadas no pedido devem ser revogadas e substituídas no painel antes de usar o serviço.
 
-Rotas de escrita aceitam uma imagem opcional em multipart/form-data, campo `image`, até 5 MB (JPEG, PNG, WebP ou GIF.
+Rotas de escrita aceitam uma imagem opcional em multipart/form-data, campo `image`, até 5 MB (JPEG, PNG, WebP ou GIF).
 
 ## Formulário de contacto por email
 
@@ -41,3 +41,7 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Configuracao do frontend em producao
+
+Na Vercel, configure `VITE_API_URL` com o endereco publico da API terminado em `/api`. Na API, configure `WEB_ORIGIN` com a origem exata do frontend. `ADMIN_USERNAME`, `ADMIN_PASSWORD` e `JWT_SECRET` ficam apenas no ambiente do backend. O token do painel expira apos oito horas.
