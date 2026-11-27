@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { FaPlus, FaEdit, FaTrash, FaGraduationCap, FaSchool } from "react-icons/fa";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function EducationPage() {
   const [courses, setCourses] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ id: null, course: "", institution: "", period: "" });
 
-  const API_URL = "http://localhost:5000/api/education"; // Ajuste conforme seu backend
+  const API_URL = API_BASE_URL + "/education";
 
   // 🔹 Buscar cursos ao carregar a página
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function EducationPage() {
 
   const fetchCourses = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setCourses(data);
     } catch (err) {
@@ -40,14 +41,14 @@ export default function EducationPage() {
     try {
       if (formData.id) {
         // Atualizar
-        await fetch(`${API_URL}/${formData.id}`, {
+        await adminFetch(`${API_URL}/${formData.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
         });
       } else {
         // Criar
-        await fetch(API_URL, {
+        await adminFetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
@@ -63,7 +64,7 @@ export default function EducationPage() {
   // 🔹 Deletar curso
   const deleteCourse = async (id) => {
     try {
-      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       setCourses(courses.filter(c => c.id !== id));
     } catch (err) {
       console.error("Erro ao deletar curso:", err);

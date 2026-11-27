@@ -1,6 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaCogs, FaLayerGroup, FaRocket, FaUsers } from "react-icons/fa";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
+
+const API_URL = API_BASE_URL + "/services";
 
 export default function ServicesPage() {
   // Estado principal dos serviços
@@ -19,7 +22,7 @@ export default function ServicesPage() {
 
   // Fetch inicial para carregar os serviços do backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/services")
+    adminFetch(API_URL)
       .then(res => res.json())
       .then(data => setServices(data))
       .catch(err => console.error("Erro ao carregar serviços:", err));
@@ -41,7 +44,7 @@ export default function ServicesPage() {
     try {
       if (formData.id) {
         // Update
-        const res = await fetch(`http://localhost:5000/api/services/${formData.id}`, {
+        const res = await adminFetch(`${API_URL}/${formData.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
@@ -51,7 +54,7 @@ export default function ServicesPage() {
         setServices(prev => prev.map(s => s.id === formData.id ? formData : s));
       } else {
         // Create
-        const res = await fetch("http://localhost:5000/api/services", {
+        const res = await adminFetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
@@ -72,7 +75,7 @@ export default function ServicesPage() {
   const deleteService = async (id) => {
     if (!confirm("Deseja realmente deletar este serviço?")) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/services/${id}`, { method: "DELETE" });
+      const res = await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Erro ao deletar serviço");
       setServices(prev => prev.filter(s => s.id !== id));
     } catch (err) {

@@ -1,6 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { FaCode, FaPencilRuler, FaSearch, FaShoppingCart, FaArrowRight, FaCheck, FaMobileAlt } from "react-icons/fa";
+import { API_BASE_URL } from "../../lib/api";
 
 
 const services = [
@@ -164,6 +165,17 @@ function ServiceCard({ service, index, isActive, onClick }) {
 
 export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [serviceItems, setServiceItems] = useState(services);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/services`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then((items) => setServiceItems(items.map((item, index) => {
+        const Icon = item.icon === "FaPencilRuler" ? FaPencilRuler : item.icon === "FaSearch" ? FaSearch : item.icon === "FaShoppingCart" ? FaShoppingCart : item.icon === "FaMobileAlt" ? FaMobileAlt : FaCode;
+        return { number: String(index + 1).padStart(2, "0"), icon: <Icon />, title: item.name, short: item.description.slice(0, 72), desc: item.description, features: [], accent: ["#a78bfa", "#c084fc", "#34d399", "#e879f9"][index % 4] };
+      })))
+      .catch(() => {});
+  }, []);
 
   return (
     <section id="service" className="py-20 bg-gray-900/20">
@@ -182,7 +194,7 @@ export default function Services() {
 
         {/* cards */}
         <div className="space-y-3">
-          {services.map((service, i) => (
+          {serviceItems.map((service, i) => (
             <ServiceCard
               key={i}
               service={service}

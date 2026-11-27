@@ -84,6 +84,7 @@ export default function AdminLayout() {
         setCollapsed={setCollapsed}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
+        onLogout={logout}
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">

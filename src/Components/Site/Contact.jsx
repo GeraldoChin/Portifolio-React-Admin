@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FaPhone, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
+import { API_BASE_URL } from "../../lib/api";
 
 export default function Contact() {
   const infoRef = useRef(null);
@@ -50,6 +51,19 @@ export default function Contact() {
     const form = event.currentTarget;
     const formData = new FormData(form);
     try {
+      const contactResponse = await fetch(`${API_BASE_URL}/contacts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          subject: formData.get("subject"),
+          message: formData.get("message"),
+          website: formData.get("website"),
+        }),
+      });
+      if (!contactResponse.ok) throw new Error("Não foi possível guardar a mensagem. Tente novamente.");
+
       const apiUrl = import.meta.env.VITE_CONTACT_API_URL || "/api/contact";
       const response = await fetch(apiUrl, {
         method: "POST",

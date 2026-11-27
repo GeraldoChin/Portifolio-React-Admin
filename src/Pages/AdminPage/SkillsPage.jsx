@@ -1,6 +1,7 @@
 // ================== IMPORTS ==================
 import { useState, useEffect } from "react";
 import { FaPlus, FaEdit, FaTrash, FaQuestionCircle } from "react-icons/fa";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 // Importa todos os ícones FontAwesome e Simple Icons
 import * as FaIcons from "react-icons/fa";
@@ -16,12 +17,12 @@ export default function SkillsPage() {
   const [formData, setFormData] = useState({ name: "", icon: "", percent: 0 });
   const [editingId, setEditingId] = useState(null);
 
-  const API_URL = "http://localhost:5000/api/skills"; // ajuste conforme backend
+  const API_URL = API_BASE_URL + "/skills";
 
   // 🔹 Buscar skills do backend
   const fetchSkills = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setSkills(data);
     } catch (err) {
@@ -58,7 +59,7 @@ export default function SkillsPage() {
       const method = editingId ? "PUT" : "POST";
       const url = editingId ? `${API_URL}/${editingId}` : API_URL;
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -78,7 +79,7 @@ export default function SkillsPage() {
   const deleteSkill = async (id) => {
     if (!confirm("Tem certeza que deseja deletar esta skill?")) return;
     try {
-      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const res = await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Erro ao deletar skill");
       fetchSkills();
     } catch (err) {

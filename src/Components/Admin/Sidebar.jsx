@@ -17,7 +17,7 @@ const menu = [
   { name: "Contact",     icon: <FaEnvelope />,       path: "/admin/contact" },
 ];
 
-function SidebarContent({ collapsed, setCollapsed, onClose }) {
+function SidebarContent({ collapsed, setCollapsed, onClose, onLogout }) {
   const location = useLocation();
 
   return (
@@ -103,6 +103,7 @@ function SidebarContent({ collapsed, setCollapsed, onClose }) {
         </Link>
 
         <button
+          onClick={onLogout}
           className={`w-full flex items-center gap-2 bg-red-600/80 hover:bg-red-600 text-white py-2.5 px-3 rounded-lg transition text-sm
             ${collapsed ? "justify-center" : ""}
           `}
@@ -115,7 +116,7 @@ function SidebarContent({ collapsed, setCollapsed, onClose }) {
   );
 }
 
-export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
+export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen, onLogout }) {
   return (
     <>
       {/* Botão abrir mobile */}
@@ -147,6 +148,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
           collapsed={false}
           setCollapsed={setCollapsed}
           onClose={() => setMobileOpen(false)}
+          onLogout={onLogout}
         />
       </aside>
 
@@ -162,6 +164,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
           collapsed={collapsed}
           setCollapsed={setCollapsed}
           onClose={null}
+          onLogout={onLogout}
         />
       </aside>
     </>

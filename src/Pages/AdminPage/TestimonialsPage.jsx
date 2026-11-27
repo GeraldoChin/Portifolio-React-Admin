@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaPlus, FaQuoteLeft, FaTrash, FaStar } from "react-icons/fa";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function TestimonialsPage() {
   const [testimonials, setTestimonials] = useState([]);
@@ -14,7 +15,7 @@ export default function TestimonialsPage() {
     rating: 5,
   });
 
-  const API_URL = "http://localhost:5000/api/testimonials";
+  const API_URL = API_BASE_URL + "/testimonials";
 
   // 🔹 Carregar testimonials
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function TestimonialsPage() {
 
   const fetchTestimonials = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setTestimonials(data);
     } catch (err) {
@@ -44,7 +45,7 @@ export default function TestimonialsPage() {
       form.append("rating", formData.rating);
       if (formData.avatar) form.append("avatar", formData.avatar);
 
-      const res = await fetch(API_URL, {
+      const res = await adminFetch(API_URL, {
         method: "POST",
         body: form,
       });
@@ -63,7 +64,7 @@ export default function TestimonialsPage() {
   // 🔹 Deletar testimonial
   const deleteTestimonial = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const res = await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Erro ao deletar testimonial");
       setTestimonials(testimonials.filter((t) => t.id !== id));
     } catch (err) {
@@ -111,7 +112,7 @@ export default function TestimonialsPage() {
             <FaQuoteLeft className="text-[#a78bfa]/20 text-4xl absolute top-4 right-4" />
             <div className="flex items-center gap-4 mb-3">
               <img
-                src={t.avatar ? `http://localhost:5000${t.avatar}` : "https://i.pravatar.cc/150?img=12"}
+                src={t.avatarUrl || t.avatar || "https://i.pravatar.cc/150?img=12"}
                 alt={t.name}
                 className="w-14 h-14 rounded-full object-cover border-2 border-[#a78bfa]"
               />

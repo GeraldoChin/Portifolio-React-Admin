@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { FaPlus, FaEdit, FaTrash, FaBriefcase, FaBuilding } from "react-icons/fa";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function ExperiencePage() {
   const [experiences, setExperiences] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ id: null, title: "", company: "", period: "", description: "" });
 
-  const API_URL = "http://localhost:5000/api/experiences"; // Ajuste se necessário
+  const API_URL = API_BASE_URL + "/experiences";
 
   // 🔹 Buscar experiências ao carregar a página
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function ExperiencePage() {
 
   const fetchExperiences = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setExperiences(data);
     } catch (err) {
@@ -40,14 +41,14 @@ export default function ExperiencePage() {
     try {
       if (formData.id) {
         // Atualizar
-        await fetch(`${API_URL}/${formData.id}`, {
+        await adminFetch(`${API_URL}/${formData.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
         });
       } else {
         // Criar
-        await fetch(API_URL, {
+        await adminFetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
@@ -63,7 +64,7 @@ export default function ExperiencePage() {
   // 🔹 Deletar experiência
   const deleteExperience = async (id) => {
     try {
-      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       setExperiences(experiences.filter(e => e.id !== id));
     } catch (err) {
       console.error("Erro ao deletar experiência:", err);

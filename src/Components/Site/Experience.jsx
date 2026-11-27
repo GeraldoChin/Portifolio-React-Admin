@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import { API_BASE_URL } from "../../lib/api";
 const experienceData = [
   {
     id: 1,
@@ -82,6 +83,16 @@ function SectionBlock({ title, items, renderCard }) {
 }
 
 export default function Resume() {
+  const [experienceItems, setExperienceItems] = useState(experienceData.map((item) => ({ ...item, title: item.role, description: item.desc })));
+  const [educationItems, setEducationItems] = useState(educationData);
+
+  useEffect(() => {
+    Promise.all([fetch(`${API_BASE_URL}/experiences`), fetch(`${API_BASE_URL}/education`)]).then(async ([experienceResponse, educationResponse]) => {
+      if (experienceResponse.ok) setExperienceItems(await experienceResponse.json());
+      if (educationResponse.ok) setEducationItems(await educationResponse.json());
+    }).catch(() => {});
+  }, []);
+
   return (
     <section id="resume" className="py-16 sm:py-20 bg-[#0d0b14]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-14 sm:gap-16">
@@ -89,7 +100,7 @@ export default function Resume() {
         {/* ── Experience ── */}
         <SectionBlock
           title="💼 My Experience"
-          items={experienceData}
+          items={experienceItems}
           renderCard={(item) => (
             <>
               <span className="absolute -left-1.5 top-6 w-3 h-3 rounded-full bg-[#a78bfa]" />
@@ -114,7 +125,7 @@ export default function Resume() {
         {/* ── Education ── */}
         <SectionBlock
           title="🎓 My Education"
-          items={educationData}
+          items={educationItems}
           renderCard={(item) => (
             <>
               <span className="absolute -left-1.5 top-6 w-3 h-3 rounded-full bg-[#a78bfa]" />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
+import { API_BASE_URL } from "../../lib/api";
 
 /* ------------------------------------------------------------------ */
 /*  DADOS DOS ARTIGOS                                                  */
@@ -471,6 +472,20 @@ function ArticleModal({ blog, onClose }) {
 /* ------------------------------------------------------------------ */
 export default function Blogs() {
   const [selected, setSelected] = useState(null);
+  const [blogItems, setBlogItems] = useState(blogs);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/blogs`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then((items) => setBlogItems(items.map((item) => ({
+        ...item,
+        image: item.imageUrl || item.image,
+        content: Array.isArray(item.content) ? item.content : [],
+        glyph: item.glyph || "✦",
+        gradient: item.gradient || "from-[#4c1d95] via-[#6d28d9] to-[#1e1b4b]",
+      }))))
+      .catch(() => {});
+  }, []);
 
   return (
     <section className="py-20 bg-gray-900/20">
@@ -488,7 +503,7 @@ export default function Blogs() {
 
         {/* Grid de blogs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {blogs.map((blog, index) => (
+          {blogItems.map((blog, index) => (
             <AnimatedCard
               key={blog.id}
               index={index}

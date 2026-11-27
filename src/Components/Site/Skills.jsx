@@ -1,7 +1,8 @@
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { FaQuestionCircle, FaReact, FaHtml5, FaCss3Alt, FaNodeJs } from "react-icons/fa";
 import { SiTailwindcss, SiJavascript, SiTypescript } from "react-icons/si";
 import { motion, useInView } from "framer-motion";
+import { API_BASE_URL } from "../../lib/api";
 
 // 🔹 Ícone + cor oficial de cada tecnologia
 const Icons = {
@@ -16,7 +17,7 @@ const Icons = {
 
 export default function Skills() {
   // 🔹 Dados estáticos das skills
-  const skills = [
+  const [skills, setSkills] = useState([
     { name: "React", icon: "FaReact", percent: 50 },
     { name: "HTML5", icon: "FaHtml5", percent: 85 },
     { name: "CSS3", icon: "FaCss3Alt", percent: 65 },
@@ -24,7 +25,14 @@ export default function Skills() {
     { name: "JavaScript", icon: "SiJavascript", percent: 40 },
     // { name: "TypeScript", icon: "SiTypescript", percent: 80 },
     { name: "Node.js", icon: "FaNodeJs", percent: 40 },
-  ];
+  ]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/skills`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then(setSkills)
+      .catch(() => {});
+  }, []);
 
   // 🔹 Função para renderizar ícones com a cor da própria tecnologia
   const renderIcon = (iconName) => {

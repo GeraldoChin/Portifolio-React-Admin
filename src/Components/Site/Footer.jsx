@@ -1,4 +1,20 @@
+import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../lib/api";
+
 export default function Footer() {
+  const [profileName, setProfileName] = useState("Geraldo Chin");
+  const [profileEmail, setProfileEmail] = useState("");
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/settings`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then((settings) => {
+        if (settings.name) setProfileName(settings.name);
+        if (settings.email) setProfileEmail(settings.email);
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <footer className="text-center py-10 border-t border-purple-500/20 ">
       <div className="max-w-6xl mx-auto px-6 flex flex-col items-center gap-6">
@@ -6,9 +22,9 @@ export default function Footer() {
         {/* Logo */}
         <div className="flex items-center justify-center gap-2 mb-4">
           <div className="w-8 h-8 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold">
-            G
+            {profileName.charAt(0).toUpperCase() || "G"}
           </div>
-          <span className="text-white font-semibold">Geraldo Chin</span>
+          <span className="text-white font-semibold">{profileName}</span>
         </div>
 
         {/* Navigation Links */}
@@ -23,6 +39,8 @@ export default function Footer() {
             </a>
           ))}
         </div>
+
+        {profileEmail && <a href={`mailto:${profileEmail}`} className="text-sm text-gray-400 hover:text-white">{profileEmail}</a>}
 
         {/* Copyright */}
         <p className="text-[#a78bfa] text-sm">

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { FaTrash, FaReply, FaUser, FaEnvelope } from "react-icons/fa";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
-const API_URL = "http://localhost:5000/api/contacts";
+const API_URL = `${API_BASE_URL}/contacts`;
 
 export default function ContactsPage() {
   const [contacts, setContacts] = useState([]);
@@ -15,7 +16,7 @@ export default function ContactsPage() {
 
   const fetchContacts = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setContacts(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -52,7 +53,7 @@ export default function ContactsPage() {
 
   const handleReply = async () => {
     if (!replyText.trim()) return;
-    await fetch(`${API_URL}/${selectedContact.id}`, {
+    await adminFetch(`${API_URL}/${selectedContact.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ replied: true, reply_message: replyText }),
@@ -63,7 +64,7 @@ export default function ContactsPage() {
 
   const deleteContact = async (id) => {
     if (!confirm("Deseja realmente excluir esta mensagem?")) return;
-    await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+    await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
     fetchContacts();
     closeModal();
   };

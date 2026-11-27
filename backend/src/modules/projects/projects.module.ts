@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
+import { CloudinaryModule } from '../../storage/cloudinary.module';
 
-@Module({ controllers: [ProjectsController], providers: [ProjectsService] })
+@Module({ imports: [CloudinaryModule], controllers: [ProjectsController], providers: [ProjectsService] })
 export class ProjectsModule {}

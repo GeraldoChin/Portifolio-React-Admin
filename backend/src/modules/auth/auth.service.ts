@@ -22,7 +22,9 @@ export class AuthService {
     const expectedUser = process.env.ADMIN_USERNAME;
     const expectedPassword = process.env.ADMIN_PASSWORD;
     if (!expectedUser || !expectedPassword) throw new ServiceUnavailableException('Credenciais administrativas ainda não configuradas.');
-    const valid = this.equal(username, expectedUser) & this.equal(password, expectedPassword);
+    const usernameValid = this.equal(username, expectedUser);
+    const passwordValid = this.equal(password, expectedPassword);
+    const valid = usernameValid && passwordValid;
     if (!valid) throw new UnauthorizedException('Utilizador ou palavra-passe inválidos.');
 
     const access_token = await this.jwt.signAsync({}, {

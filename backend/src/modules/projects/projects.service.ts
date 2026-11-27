@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../prisma/prisma.module';
-import { CloudinaryService } from '../storage/cloudinary.service';
+import { PrismaService } from '../../prisma/prisma.module';
+import { CloudinaryService } from '../../storage/cloudinary.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 

@@ -26,3 +26,93 @@ model Project {
   @@index([featured, sortOrder])
   @@index([category])
 }
+
+model Service {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @db.Text
+  icon        String   @default("FaCogs")
+  category    String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id          String   @id @default(uuid())
+  title       String
+  company     String
+  period      String
+  description String   @db.Text
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Education {
+  id          String   @id @default(uuid())
+  course      String
+  institution String
+  period      String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id        String   @id @default(uuid())
+  name      String
+  icon      String
+  percent   Int      @default(0)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(uuid())
+  name      String
+  company   String
+  role      String
+  text      String   @db.Text
+  avatarUrl String?
+  avatarPublicId String?
+  rating    Int      @default(5)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Blog {
+  id        String   @id @default(uuid())
+  title     String
+  author    String
+  category  String   @default("Geral")
+  imageUrl  String?
+  imagePublicId String?
+  excerpt   String   @default("") @db.Text
+  content   Json     @default("[]")
+  date      DateTime @default(now())
+  readTime  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  id        String   @id @default("site")
+  name      String   @default("")
+  email     String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model Contact {
+  id           String   @id @default(uuid())
+  name         String
+  email        String
+  subject      String
+  message      String   @db.Text
+  replied      Boolean  @default(false)
+  replyMessage String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

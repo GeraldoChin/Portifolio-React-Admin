@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa";
+import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function BlogsPage() {
   const [blogs, setBlogs] = useState([]);
@@ -7,10 +8,12 @@ export default function BlogsPage() {
   const [formData, setFormData] = useState({
     title: "",
     author: "",
+    excerpt: "",
+    content: "",
     image: null,
   });
 
-  const API_URL = "http://localhost:5000/api/blogs"; // ajuste conforme seu backend
+  const API_URL = API_BASE_URL + "/blogs";
 
   // ===== ARRAY DE MESES =====
   const months = [
@@ -35,7 +38,7 @@ export default function BlogsPage() {
 
   const fetchBlogs = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await adminFetch(API_URL);
       const data = await res.json();
       setBlogs(data);
     } catch (err) {
@@ -51,16 +54,18 @@ export default function BlogsPage() {
       const data = new FormData();
       data.append("title", formData.title);
       data.append("author", formData.author);
+      data.append("excerpt", formData.excerpt);
+      data.append("content", formData.content);
       if (formData.image) data.append("image", formData.image);
 
-      const res = await fetch(API_URL, {
+      const res = await adminFetch(API_URL, {
         method: "POST",
         body: data,
       });
 
       if (!res.ok) throw new Error("Erro ao criar blog");
 
-      setFormData({ title: "", author: "", image: null });
+      setFormData({ title: "", author: "", excerpt: "", content: "", image: null });
       setShowForm(false);
 
       fetchBlogs(); // atualizar lista
@@ -72,7 +77,7 @@ export default function BlogsPage() {
   // ===== DELETE BLOG =====
   const deleteBlog = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/${id}`, {
+      const res = await adminFetch(`${API_URL}/${id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Erro ao deletar blog");
@@ -124,6 +129,21 @@ export default function BlogsPage() {
             />
 
             <input
+              placeholder="Resumo"
+              className="w-full p-3 bg-gray-800 text-white rounded"
+              value={formData.excerpt}
+              onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+            />
+
+            <textarea
+              placeholder="Conteúdo do artigo"
+              required
+              className="w-full p-3 bg-gray-800 text-white rounded min-h-32"
+              value={formData.content}
+              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+            />
+
+            <input
               type="file"
               className="text-white"
               onChange={(e) =>
@@ -156,9 +176,7 @@ export default function BlogsPage() {
           >
             <img
               src={
-                blog.image?.startsWith("http")
-                  ? blog.image
-                  : `http://localhost:5000/uploads/blogs/${blog.image}`
+                blog.imageUrl || blog.image || "/assets/placeholder.jpg"
               }
               alt={blog.title}
               className="h-40 w-full object-cover"

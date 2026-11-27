@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { FaStar, FaQuoteLeft } from "react-icons/fa";
 import { motion, useInView } from "framer-motion";
+import { API_BASE_URL } from "../../lib/api";
 
 export default function Testimonials() {
   // 🔹 Depoimentos estáticos
-  const testimonials = [
+  const [testimonials, setTestimonials] = useState([
     {
       id: 1,
       name: "Alice Johnson",
@@ -32,7 +33,14 @@ export default function Testimonials() {
       rating: 5,
       text: "A unique approach to web development, very creative and inspiring.",
     },
-  ];
+  ]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/testimonials`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then(setTestimonials)
+      .catch(() => {});
+  }, []);
 
   const AnimatedCard = ({ children, index }) => {
     const ref = useRef(null);

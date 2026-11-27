@@ -45,3 +45,11 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Configuracao do frontend em producao
 
 Na Vercel, configure `VITE_API_URL` com o endereco publico da API terminado em `/api`. Na API, configure `WEB_ORIGIN` com a origem exata do frontend. `ADMIN_USERNAME`, `ADMIN_PASSWORD` e `JWT_SECRET` ficam apenas no ambiente do backend. O token do painel expira apos oito horas.
+
+## Modulos de conteudo da API
+
+Os modulos usam `GET /api/{services,experiences,education,skills,testimonials,blogs}` para leitura publica e `POST`, `PUT`, `PATCH` e `DELETE` autenticados para administracao. `GET /api/contacts` e privado; `POST /api/contacts` recebe mensagens do formulario publico. `GET /api/settings` fornece nome e email publicos, e `PUT /api/settings` atualiza o perfil com sessao administrativa. `GET /api/dashboard` devolve contagens e exige sessao.
+
+Depois de alterar `backend/prisma/schema.prisma`, aplique a migracao local com `npm --prefix backend run prisma:migrate:dev -- --name content-modules`; no deploy use `npm --prefix backend run prisma:migrate`. Os modulos de artigos e depoimentos aceitam uploads Cloudinary nos campos `image` e `avatar`, com limite de 5 MB.
+
+A API segue a estrutura por dominio em `backend/src/modules`: cada recurso tem o seu proprio controller, service, DTOs e module. A pasta `shared` guarda somente a camada comum de persistencia usada pelos modulos.
