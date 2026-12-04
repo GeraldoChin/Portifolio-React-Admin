@@ -6,8 +6,9 @@ A API fica em `backend/`. O site React pode ser publicado na Vercel; publique a 
 
 1. Instale as dependências com `npm install --prefix backend`.
 2. Copie `backend/.env.example` para `backend/.env` e preencha `DATABASE_URL`, as três variáveis do Cloudinary, `ADMIN_USERNAME`, `ADMIN_PASSWORD` e um `JWT_SECRET` aleatório com pelo menos 32 caracteres.
-3. Crie a base PostgreSQL e aplique a migração: `npm --prefix backend run prisma:migrate:dev -- --name init`.
-4. Inicie a API com `npm run backend:dev` (porta local 5001; o `server.js` atual mantém a porta 5000 para o formulário de contacto).
+3. Crie a base PostgreSQL e aplique as migrações: `npm --prefix backend run prisma:migrate:dev`.
+4. Para carregar no PostgreSQL o conteúdo inicial que já estava no site, execute `npm run seed:static`. O comando preserva registos existentes e só adiciona os que faltam.
+5. Inicie a API com `npm run backend:dev` (porta local 5001; o `server.js` atual mantém a porta 5000 para o formulário de contacto).
 
  A API expõe `GET /api/projects` e `GET /api/projects/:id` publicamente. O painel `/admin` inicia sessão em `POST /api/auth/login` e mantém o token apenas durante a sessão do navegador. Criar, editar e apagar projetos exige `Authorization: Bearer <token>`. As credenciais e o segredo de assinatura ficam só no servidor.
 

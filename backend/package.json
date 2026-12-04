@@ -5,10 +5,11 @@
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
-    "dev": "nest start --watch",
-    "start:dev": "nest start --watch",
+    "dev": "node ./scripts/start-dev.cjs",
+    "start:dev": "node ./scripts/start-dev.cjs",
     "start:prod": "node dist/main.js",
     "prisma:generate": "prisma generate",
+    "seed:static": "node scripts/seed-static-content.cjs",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "postinstall": "prisma generate"

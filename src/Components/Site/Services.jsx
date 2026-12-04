@@ -172,7 +172,7 @@ export default function Services() {
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
       .then((items) => setServiceItems(items.map((item, index) => {
         const Icon = item.icon === "FaPencilRuler" ? FaPencilRuler : item.icon === "FaSearch" ? FaSearch : item.icon === "FaShoppingCart" ? FaShoppingCart : item.icon === "FaMobileAlt" ? FaMobileAlt : FaCode;
-        return { number: String(index + 1).padStart(2, "0"), icon: <Icon />, title: item.name, short: item.description.slice(0, 72), desc: item.description, features: [], accent: ["#a78bfa", "#c084fc", "#34d399", "#e879f9"][index % 4] };
+        return { number: String(index + 1).padStart(2, "0"), icon: <Icon />, title: item.name, short: item.shortDescription || item.description.slice(0, 72), desc: item.description, features: item.features || [], accent: item.accent || ["#a78bfa", "#c084fc", "#34d399", "#e879f9"][index % 4] };
       })))
       .catch(() => {});
   }, []);

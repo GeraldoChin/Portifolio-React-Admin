@@ -17,6 +17,12 @@ import {
 } from "recharts";
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5001/api"}/projects`;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const projectImageUrl = (image) => {
+  if (!image) return "";
+  return image.startsWith("http") || image.startsWith("/") ? image : `/assets/${image}`;
+};
 
 async function projectRequest(url, options = {}) {
   const token = sessionStorage.getItem("portfolio_admin_token");
@@ -48,6 +54,22 @@ export default function ProjectsPage() {
     status: "Planejado",
     image: null
   });
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (file && !ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setError("Escolha uma imagem JPEG, PNG, WebP ou GIF.");
+      event.target.value = "";
+      return;
+    }
+    if (file && file.size > MAX_IMAGE_SIZE) {
+      setError("A imagem deve ter no máximo 5 MB.");
+      event.target.value = "";
+      return;
+    }
+    setError("");
+    setFormData((current) => ({ ...current, image: file }));
+  };
 
   // 🔹 Buscar projetos
   const fetchProjects = async () => {
@@ -214,7 +236,7 @@ export default function ProjectsPage() {
           <div key={p.id} className="bg-gray-900/80 rounded-xl overflow-hidden">
             {(p.imageUrl || p.image) && (
               <img
-                src={p.imageUrl || p.image}
+                src={projectImageUrl(p.imageUrl || p.image)}
                 alt={p.title}
                 className="w-full h-40 object-cover"
               />
@@ -310,7 +332,8 @@ export default function ProjectsPage() {
 
             <input
               type="file"
-              onChange={e => setFormData({ ...formData, image: e.target.files[0] })}
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleImageChange}
               className="text-white"
             />
 

@@ -15,6 +15,7 @@ model Project {
   status      String   @default("Planejado")
   imageUrl    String?
   imagePublicId String?
+  gallery     String[] @default([])
   techs       String[] @default([])
   liveUrl     String?
   githubUrl   String?
@@ -33,6 +34,9 @@ model Service {
   description String   @db.Text
   icon        String   @default("FaCogs")
   category    String
+  shortDescription String @default("")
+  features    String[] @default([])
+  accent      String   @default("#a78bfa")
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -90,6 +94,8 @@ model Blog {
   category  String   @default("Geral")
   imageUrl  String?
   imagePublicId String?
+  glyph     String   @default("✦")
+  gradient  String   @default("from-[#4c1d95] via-[#6d28d9] to-[#1e1b4b]")
   excerpt   String   @default("") @db.Text
   content   Json     @default("[]")
   date      DateTime @default(now())

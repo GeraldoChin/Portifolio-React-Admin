@@ -3,12 +3,12 @@ import { PrismaService } from '../../prisma/prisma.module';
 import { CloudinaryService } from '../../storage/cloudinary.service';
 
 const resources = {
-  services: { model: 'service', fields: ['name', 'description', 'icon', 'category', 'sortOrder'], required: ['name', 'description', 'category'] },
+  services: { model: 'service', fields: ['name', 'description', 'icon', 'category', 'shortDescription', 'features', 'accent', 'sortOrder'], required: ['name', 'description', 'category'] },
   experiences: { model: 'experience', fields: ['title', 'company', 'period', 'description', 'sortOrder'], required: ['title', 'company', 'period', 'description'] },
   education: { model: 'education', fields: ['course', 'institution', 'period', 'sortOrder'], required: ['course', 'institution', 'period'] },
   skills: { model: 'skill', fields: ['name', 'icon', 'percent', 'sortOrder'], required: ['name', 'icon', 'percent'] },
   testimonials: { model: 'testimonial', fields: ['name', 'company', 'role', 'text', 'rating', 'sortOrder'], required: ['name', 'company', 'role', 'text'] },
-  blogs: { model: 'blog', fields: ['title', 'author', 'category', 'excerpt', 'content', 'date', 'readTime'], required: ['title', 'author'] },
+  blogs: { model: 'blog', fields: ['title', 'author', 'category', 'excerpt', 'content', 'date', 'readTime', 'glyph', 'gradient'], required: ['title', 'author'] },
   contacts: { model: 'contact', fields: ['name', 'email', 'subject', 'message', 'replied', 'replyMessage'], required: ['name', 'email', 'subject', 'message'] },
 } as const;
 
@@ -40,7 +40,10 @@ export class ContentStoreService {
     this.config(name);
     if (name === 'contacts') throw new BadRequestException('Este módulo exige sessão administrativa.');
     if (name === 'settings') return this.getSettings();
-    const records = await this.delegate(name).findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }] });
+    const orderBy = name === 'blogs'
+      ? [{ date: 'desc' as const }, { createdAt: 'desc' as const }]
+      : [{ sortOrder: 'asc' as const }, { createdAt: 'desc' as const }];
+    const records = await this.delegate(name).findMany({ orderBy });
     return records.map((item: any) => this.present(name, item));
   }
 

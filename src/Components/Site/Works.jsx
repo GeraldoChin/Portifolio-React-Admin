@@ -69,6 +69,10 @@ const projects = [
 ];
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+const resolveProjectImage = (image) => {
+  if (!image) return "/assets/placeholder.jpg";
+  return image.startsWith("http") || image.startsWith("/") ? image : `/assets/${image}`;
+};
 
 function TechPill({ name }) {
   const tech = TECH_MAP[name];
@@ -188,7 +192,7 @@ function ProjectModal({ project, onClose }) {
             <div className="flex flex-col gap-3">
               <div className="relative w-full aspect-video bg-gray-950 rounded-xl overflow-hidden border border-white/8">
                 <img
-                  src={`/assets/${images[photoIndex]}`}
+                  src={resolveProjectImage(images[photoIndex])}
                   alt={`${project.title} — imagem ${photoIndex + 1}`}
                   className="w-full h-full object-contain"
                 />
@@ -221,7 +225,7 @@ function ProjectModal({ project, onClose }) {
                       className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors
                         ${i === photoIndex ? "border-[#a78bfa]" : "border-transparent opacity-60 hover:opacity-100"}`}
                     >
-                      <img src={`/assets/${img}`} alt="" className="w-full h-full object-cover" />
+                      <img src={resolveProjectImage(img)} alt="" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -290,9 +294,7 @@ function ProjectCard({ project, index, onOpen }) {
   const cardRef = useRef(null);
   const inView  = useInView(cardRef, { once: true, margin: "-80px" });
 
-  const imageSrc = project.image
-    ? (project.image.startsWith("http") ? project.image : `/assets/${project.image}`)
-    : `/assets/placeholder.jpg`;
+  const imageSrc = resolveProjectImage(project.image);
 
   return (
     <motion.div
@@ -360,7 +362,7 @@ export default function Works() {
       .then((items) => setProjectList(items.map((item) => ({
         ...item,
         image: item.imageUrl || null,
-        images: item.imageUrl ? [item.imageUrl] : [],
+        images: item.gallery?.length ? item.gallery : (item.imageUrl ? [item.imageUrl] : []),
         techs: item.techs || [],
       }))))
       .catch(() => {});

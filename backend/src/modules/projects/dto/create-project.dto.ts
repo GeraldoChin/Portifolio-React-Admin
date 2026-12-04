@@ -6,6 +6,7 @@ export class CreateProjectDto {
   @IsString() @MaxLength(80) category: string;
   @IsOptional() @IsString() @MaxLength(40) status?: string;
   @IsOptional() @IsArray() @IsString({ each: true }) techs?: string[];
+  @IsOptional() @IsArray() @IsString({ each: true }) gallery?: string[];
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) liveUrl?: string;
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) githubUrl?: string;
   @IsOptional() @IsBoolean() featured?: boolean;
