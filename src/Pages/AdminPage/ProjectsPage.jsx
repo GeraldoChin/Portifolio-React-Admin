@@ -43,6 +43,8 @@ async function projectRequest(url, options = {}) {
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [error, setError] = useState("");
@@ -52,6 +54,8 @@ export default function ProjectsPage() {
     description: "",
     category: "",
     status: "Planejado",
+    featured: false,
+    featuredOrder: "0",
     image: null
   });
 
@@ -74,10 +78,12 @@ export default function ProjectsPage() {
   // 🔹 Buscar projetos
   const fetchProjects = async () => {
     try {
-      const res = await fetch(API_URL);
-      if (!res.ok) throw new Error("Não foi possível carregar os projetos.");
-      const data = await res.json();
-      setProjects(data);
+      const [projectData, categoryData] = await Promise.all([
+        projectRequest(API_URL),
+        projectRequest(`${API_URL}/categories`),
+      ]);
+      setProjects(projectData);
+      setCategories(categoryData);
     } catch (err) {
       console.error(err);
       setError(err.message || "Não foi possível carregar os projetos.");
@@ -99,6 +105,8 @@ export default function ProjectsPage() {
         description: project.description,
         category: project.category,
         status: project.status,
+        featured: project.featured,
+        featuredOrder: String(project.featuredOrder || 0),
         image: null
       });
     } else {
@@ -108,6 +116,8 @@ export default function ProjectsPage() {
         description: "",
         category: "",
         status: "Planejado",
+        featured: false,
+        featuredOrder: "0",
         image: null
       });
     }
@@ -121,6 +131,8 @@ export default function ProjectsPage() {
       description: "",
       category: "",
       status: "Planejado",
+      featured: false,
+      featuredOrder: "0",
       image: null
     });
   };
@@ -134,6 +146,8 @@ export default function ProjectsPage() {
     data.append("description", formData.description);
     data.append("category", formData.category);
     data.append("status", formData.status);
+    data.append("featured", String(formData.featured));
+    data.append("featuredOrder", formData.featuredOrder);
     if (formData.image) data.append("image", formData.image);
 
     try {
@@ -154,6 +168,31 @@ export default function ProjectsPage() {
     } catch (err) {
       console.error("Erro ao salvar projeto:", err);
       setError(err.message || "Erro ao salvar projeto.");
+    }
+  };
+
+  const addCategory = async (event) => {
+    event.preventDefault();
+    try {
+      await projectRequest(`${API_URL}/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newCategoryName }),
+      });
+      setNewCategoryName("");
+      fetchProjects();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const deleteCategory = async (category) => {
+    if (category._count.projects > 0) return;
+    try {
+      await projectRequest(`${API_URL}/categories/${category.id}`, { method: "DELETE" });
+      fetchProjects();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -200,6 +239,26 @@ export default function ProjectsPage() {
         </button>
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
+
+      <section className="rounded-xl border border-white/10 bg-gray-900/70 p-5">
+        <div className="mb-4">
+          <h3 className="font-semibold text-white">Categorias</h3>
+          <p className="text-xs text-gray-400">{categories.length}/5 categorias. As categorias em uso não podem ser removidas.</p>
+        </div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {categories.map((category) => (
+            <span key={category.id} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-gray-800 px-3 py-1.5 text-sm text-gray-200">
+              {category.name}
+              <button type="button" disabled={category._count.projects > 0} onClick={() => deleteCategory(category)} title={category._count.projects > 0 ? "Reatribua os projetos antes de remover" : "Remover categoria"} className="text-gray-400 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30">×</button>
+            </span>
+          ))}
+          {categories.length === 0 && <span className="text-sm text-amber-300">Adicione uma categoria para poder criar projetos.</span>}
+        </div>
+        <form onSubmit={addCategory} className="flex flex-col gap-2 sm:flex-row">
+          <input value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} maxLength={40} placeholder="Nova categoria" required disabled={categories.length >= 5} className="min-w-0 flex-1 rounded-lg bg-gray-800 p-2.5 text-white disabled:opacity-50" />
+          <button type="submit" disabled={categories.length >= 5} className="rounded-lg bg-violet-400 px-4 py-2 font-semibold text-gray-950 disabled:opacity-50">Adicionar categoria</button>
+        </form>
+      </section>
 
       {/* Cards + Gráfico */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -307,18 +366,14 @@ export default function ProjectsPage() {
             <textarea
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Descrição"
-              required
+              placeholder="Descrição (opcional)"
               className="w-full p-3 bg-gray-800 text-white rounded"
             />
 
-            <input
-              value={formData.category}
-              onChange={e => setFormData({ ...formData, category: e.target.value })}
-              placeholder="Categoria"
-              required
-              className="w-full p-3 bg-gray-800 text-white rounded"
-            />
+            <select value={formData.category} onChange={(event) => setFormData({ ...formData, category: event.target.value })} required className="w-full rounded bg-gray-800 p-3 text-white">
+              <option value="" disabled>Selecione uma categoria</option>
+              {categories.map((category) => <option key={category.id} value={category.name}>{category.name}</option>)}
+            </select>
 
             <select
               value={formData.status}
@@ -329,6 +384,16 @@ export default function ProjectsPage() {
               <option value="Em progresso">Em progresso</option>
               <option value="Concluído">Concluído</option>
             </select>
+
+            <label className="flex items-center gap-3 text-sm text-gray-200">
+              <input type="checkbox" checked={formData.featured} disabled={!formData.featured && projects.filter((project) => project.featured).length >= 4} onChange={(event) => setFormData({ ...formData, featured: event.target.checked })} />
+              Destacar na página inicial ({projects.filter((project) => project.featured).length}/4 selecionados)
+            </label>
+            {formData.featured && <label className="block text-sm text-gray-300">Ordem na página inicial
+              <select value={formData.featuredOrder} onChange={(event) => setFormData({ ...formData, featuredOrder: event.target.value })} className="mt-2 w-full rounded bg-gray-800 p-3 text-white">
+                {[0, 1, 2, 3].map((order) => <option key={order} value={String(order)}>Posição {order + 1}</option>)}
+              </select>
+            </label>}
 
             <input
               type="file"

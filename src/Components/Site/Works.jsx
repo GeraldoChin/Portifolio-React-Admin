@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   SiReact, SiNodedotjs, SiMongodb, SiTailwindcss,
   SiNextdotjs, SiTypescript, SiMysql, SiFigma,
@@ -351,10 +352,15 @@ function ProjectCard({ project, index, onOpen }) {
   );
 }
 
-export default function Works() {
-  const [activeFilter, setActiveFilter] = useState("All");
+export default function Works({ catalog = false }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeFilter, setActiveFilter] = useState(searchParams.get("category") || "All");
   const [selectedProject, setSelectedProject] = useState(null);
-  const [projectList, setProjectList] = useState(projects);
+  const [projectList, setProjectList] = useState(projects.map((project, featuredOrder) => ({
+    ...project,
+    featured: true,
+    featuredOrder,
+  })));
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/projects`)
@@ -368,10 +374,20 @@ export default function Works() {
       .catch(() => {});
   }, []);
 
-  const filters = ["All", ...new Set(projectList.map(p => p.category))];
-  const filteredProjects = projectList.filter(
-    p => activeFilter === "All" || p.category === activeFilter
-  );
+  useEffect(() => {
+    setActiveFilter(searchParams.get("category") || "All");
+  }, [searchParams]);
+
+  const categories = [...new Set(projectList.map((project) => project.category))];
+  const featuredProjects = projectList
+    .filter((project) => project.featured)
+    .sort((left, right) => left.featuredOrder - right.featuredOrder)
+    .slice(0, 4);
+  const filters = ["All", ...categories];
+  const visibleProjects = catalog ? projectList : featuredProjects;
+  const filteredProjects = catalog
+    ? visibleProjects.filter((project) => activeFilter === "All" || project.category === activeFilter)
+    : visibleProjects;
 
   return (
     <section id="works" className="py-16 sm:py-20 bg-gray-900/20">
@@ -386,19 +402,22 @@ export default function Works() {
           className="text-center mb-12 sm:mb-16"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-            My Recent Works
+            {catalog ? "Todos os projetos" : "My Recent Works"}
           </h2>
           <p className="text-[#a78bfa]/70 text-sm sm:text-base max-w-xl mx-auto">
-            Transformamos as suas ideias e os seus objetivos num projeto web único.
+            {catalog ? "Explore os projetos por categoria." : "Transformamos as suas ideias e os seus objetivos num projeto web único."}
           </p>
         </motion.div>
 
         {/* Filtros */}
-        <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
+        {catalog && <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
           {filters.map(filter => (
             <button
               key={filter}
-              onClick={() => setActiveFilter(filter)}
+              onClick={() => {
+                setActiveFilter(filter);
+                setSearchParams(filter === "All" ? {} : { category: filter });
+              }}
               className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
                 ${activeFilter === filter
                   ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
@@ -408,7 +427,17 @@ export default function Works() {
               {filter}
             </button>
           ))}
-        </div>
+        </div>}
+
+        {!catalog && categories.length > 0 && (
+          <nav aria-label="Categorias de projetos" className="mb-10 flex flex-wrap justify-center gap-2">
+            {categories.map((category) => (
+              <Link key={category} to={`/projects?category=${encodeURIComponent(category)}`} className="rounded-full border border-white/10 bg-gray-900/50 px-4 py-2 text-xs text-white/70 transition hover:border-[#a78bfa]/50 hover:text-[#c4b5fd]">
+                {category}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
@@ -422,6 +451,14 @@ export default function Works() {
             </p>
           )}
         </div>
+
+        {!catalog && projectList.length > featuredProjects.length && (
+          <div className="mt-10 text-center">
+            <Link to="/projects" className="inline-flex rounded-full border border-[#a78bfa]/50 px-6 py-3 text-sm font-semibold text-[#c4b5fd] transition hover:bg-[#a78bfa]/15">
+              Ver todos os projetos
+            </Link>
+          </div>
+        )}
 
       </div>
 

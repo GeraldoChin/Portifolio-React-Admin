@@ -1,4 +1,5 @@
-import { IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUrl, MaxLength, Min, ValidateIf } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUrl, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
 export class CreateProjectDto {
   @IsString() @MaxLength(120) title: string;
@@ -9,6 +10,7 @@ export class CreateProjectDto {
   @IsOptional() @IsArray() @IsString({ each: true }) gallery?: string[];
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) liveUrl?: string;
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) githubUrl?: string;
-  @IsOptional() @IsBoolean() featured?: boolean;
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean() featured?: boolean;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(3) featuredOrder?: number;
   @IsOptional() @IsInt() @Min(0) sortOrder?: number;
 }

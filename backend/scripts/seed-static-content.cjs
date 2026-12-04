@@ -82,6 +82,8 @@ async function main() {
     gallery: (item.images || []).map((image) => image.startsWith('http') ? image : `/assets/${image}`),
     techs: item.techs || [],
     liveUrl: item.liveUrl || null,
+    featured: sortOrder < 4,
+    featuredOrder: sortOrder,
     sortOrder,
   }));
 
@@ -120,6 +122,16 @@ async function main() {
     date: new Date(`${item.date}T12:00:00.000Z`),
     readTime: item.readTime,
   }));
+
+  const categoryNames = [...new Set(projects.map((project) => project.category))];
+  let categoryCount = await prisma.projectCategory.count();
+  for (const name of categoryNames) {
+    const exists = await prisma.projectCategory.findFirst({ where: { name: { equals: name, mode: 'insensitive' } } });
+    if (exists) continue;
+    if (categoryCount >= 5) throw new Error('The static content needs more than the allowed five project categories.');
+    await prisma.projectCategory.create({ data: { name, sortOrder: categoryCount } });
+    categoryCount += 1;
+  }
 
   await seedMissing('Projects', prisma.project, projects, { title: true }, (item) => item.title);
   await seedMissing('Services', prisma.service, services, { name: true }, (item) => item.name);

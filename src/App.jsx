@@ -4,6 +4,7 @@ import Admin from "./Pages/Admin";
 import About from "./Components/Site/About";
 import Resume from "./Components/Site/Resume";
 import HireMe from "./Components/Site/Hireme";
+import ProjectsCatalog from "./Pages/ProjectsCatalog";
 
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
       <Routes>
         {/* Site público */}
         <Route path="/" element={<Site />} />
+        <Route path="/projects" element={<ProjectsCatalog />} />
 
         {/* Admin */}
         <Route path="/admin/*" element={<Admin />} />

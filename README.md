@@ -10,6 +10,8 @@ A API fica em `backend/`. O site React pode ser publicado na Vercel; publique a 
 4. Para carregar no PostgreSQL o conteúdo inicial que já estava no site, execute `npm run seed:static`. O comando preserva registos existentes e só adiciona os que faltam.
 5. Inicie a API com `npm run backend:dev` (porta local 5001; o `server.js` atual mantém a porta 5000 para o formulário de contacto).
 
+No painel, o cadastro de projetos permite até cinco categorias e até quatro projetos destacados na página inicial. Os restantes projetos aparecem em `/projects`, com filtros por categoria.
+
  A API expõe `GET /api/projects` e `GET /api/projects/:id` publicamente. O painel `/admin` inicia sessão em `POST /api/auth/login` e mantém o token apenas durante a sessão do navegador. Criar, editar e apagar projetos exige `Authorization: Bearer <token>`. As credenciais e o segredo de assinatura ficam só no servidor.
 
 Na Railway, defina `Root Directory` como `backend`, use `npm run build` como build e `npm run start:prod` como início. Configure as variáveis de ambiente e execute `npm run prisma:migrate` após deploys com migrações. Na Vercel, publique o frontend e defina `WEB_ORIGIN` na Railway com a origem do site.
