@@ -6,7 +6,10 @@ export class CreateProjectDto {
   @IsString() @MaxLength(10000) description: string;
   @IsString() @MaxLength(80) category: string;
   @IsOptional() @IsString() @MaxLength(40) status?: string;
-  @IsOptional() @IsArray() @IsString({ each: true }) techs?: string[];
+  @IsOptional() @Transform(({ value }) => {
+    if (typeof value !== 'string') return value;
+    try { return JSON.parse(value); } catch { return value; }
+  }) @IsArray() @IsString({ each: true }) techs?: string[];
   @IsOptional() @Transform(({ value }) => {
     if (typeof value !== 'string') return value;
     try { return JSON.parse(value); } catch { return value; }

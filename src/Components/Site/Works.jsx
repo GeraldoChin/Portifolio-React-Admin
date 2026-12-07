@@ -4,13 +4,17 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   SiReact, SiNodedotjs, SiMongodb, SiTailwindcss,
   SiNextdotjs, SiTypescript, SiMysql, SiFigma,
-  SiWordpress, SiJavascript, SiPhp, SiShopify,
+  SiWordpress, SiJavascript, SiPhp, SiShopify, SiNestjs, SiDocker, SiPostgresql,
 } from "react-icons/si";
-import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft, Code2 } from "lucide-react";
 import { useLanguage } from "../../lib/LanguageContext";
 
 const TECH_MAP = {
   React:       { icon: SiReact,       color: "#61DAFB", label: "React"       },
+  "React Native": { icon: SiReact,   color: "#61DAFB", label: "React Native" },
+  NestJS:      { icon: SiNestjs,      color: "#E0234E", label: "NestJS"      },
+  Docker:      { icon: SiDocker,      color: "#2496ED", label: "Docker"      },
+  PostgreSQL:  { icon: SiPostgresql,  color: "#4169E1", label: "PostgreSQL"  },
   "Node.js":   { icon: SiNodedotjs,   color: "#68A063", label: "Node.js"     },
   MongoDB:     { icon: SiMongodb,     color: "#47A248", label: "MongoDB"     },
   Tailwind:    { icon: SiTailwindcss, color: "#38BDF8", label: "Tailwind"    },
@@ -77,15 +81,23 @@ const resolveProjectImage = (image) => {
 };
 
 function TechPill({ name }) {
-  const tech = TECH_MAP[name];
-  if (!tech) return null;
+  const [iconFailed, setIconFailed] = useState(false);
+  let technology = { name: String(name || "Technology"), iconUrl: "" };
+  try {
+    const parsed = JSON.parse(name);
+    if (parsed && typeof parsed === "object" && parsed.name) technology = { name: parsed.name, iconUrl: parsed.iconUrl || "" };
+  } catch {}
+  const mappingKey = Object.keys(TECH_MAP).find((key) => key.toLowerCase() === technology.name.toLowerCase());
+  const tech = mappingKey ? TECH_MAP[mappingKey] : { icon: Code2, color: "#a78bfa", label: technology.name };
   const Icon = tech.icon;
 
   return (
     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/8 bg-gray-800/60 hover:bg-gray-700/60 hover:border-white/15 transition-all duration-200">
-      <Icon style={{ color: tech.color }} size={12} className="flex-shrink-0" />
+      {technology.iconUrl && !iconFailed
+        ? <img src={technology.iconUrl} alt="" onError={() => setIconFailed(true)} className="h-3 w-3 flex-shrink-0 object-contain" />
+        : <Icon style={{ color: tech.color }} size={12} className="flex-shrink-0" />}
       <span className="text-[11px] font-medium text-gray-300 leading-none whitespace-nowrap">
-        {tech.label}
+        {technology.name}
       </span>
     </div>
   );
@@ -304,7 +316,7 @@ function ProjectCard({ project, index, onOpen, className = "" }) {
       initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.15, ease: "easeOut" }}
-      whileHover={{ scale: 1.02, boxShadow: "0 20px 40px rgba(167,139,250,0.2)" }}
+      whileHover={{ boxShadow: "0 20px 40px rgba(167,139,250,0.2)" }}
       onClick={() => onOpen(project)}
       role="button"
       tabIndex={0}
@@ -360,30 +372,66 @@ function ProjectCard({ project, index, onOpen, className = "" }) {
   );
 }
 
-function CategoryCarousel({ category, items, onOpen }) {
+function CategoryCarousel({ category, items, onOpen, gridPages = false, showControls = false }) {
   const railRef = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
-  const [canGoNext, setCanGoNext] = useState(items.length > 4);
+  const [canGoNextScroll, setCanGoNext] = useState(items.length > 4);
+  const [activePage, setActivePage] = useState(0);
+  const [activePageHeight, setActivePageHeight] = useState(null);
+  const pageCount = gridPages ? Math.ceil(items.length / 4) : 0;
+  const previousDisabled = gridPages ? activePage === 0 : !canGoBack;
+  const canGoNext = gridPages ? activePage < pageCount - 1 : canGoNextScroll;
+  const nextDisabled = !canGoNext;
   const syncControls = () => {
     const rail = railRef.current;
     if (!rail) return;
     setCanGoBack(rail.scrollLeft > 4);
     setCanGoNext(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
   };
-  const move = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth, behavior: "smooth" });
+  const move = (direction) => {
+    if (gridPages) {
+      setActivePage((currentPage) => Math.max(0, Math.min(pageCount - 1, currentPage + direction)));
+      return;
+    }
+    const rail = railRef.current;
+    if (!rail) return;
+    rail.scrollBy({ left: direction * rail.clientWidth, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    if (!gridPages) return undefined;
+    const rail = railRef.current;
+    if (!rail) return undefined;
+    const updateHeight = () => {
+      const page = rail.children[activePage];
+      if (page) setActivePageHeight(page.scrollHeight);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    Array.from(rail.children).forEach((page) => observer.observe(page));
+    return () => observer.disconnect();
+  }, [activePage, gridPages, items.length]);
 
   return (
-    <section className="mb-12 last:mb-0" aria-label={category}>
+    <section className="mb-12 w-full min-w-0 last:mb-0" aria-label={category}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <h3 className="text-lg font-semibold text-white sm:text-xl">{category}</h3>
-        {items.length > 4 && <div className="flex gap-2">
-          <button type="button" onClick={() => move(-1)} disabled={!canGoBack} aria-label={`Projetos anteriores: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft size={18} /></button>
-          <button type="button" onClick={() => move(1)} disabled={!canGoNext} aria-label={`Próximos projetos: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} /></button>
-        </div>}
       </div>
-      <div ref={railRef} onScroll={syncControls} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {gridPages ? <div style={activePageHeight ? { height: `${activePageHeight}px` } : undefined} className="w-full overflow-hidden">
+        <div ref={railRef} style={{ transform: `translateX(-${activePage * 100}%)` }} className="flex w-full items-start transition-transform duration-500 ease-out">
+          {Array.from({ length: pageCount }, (_, page) => (
+            <div key={page} className="grid h-fit w-full min-w-full flex-none content-start items-start grid-cols-1 gap-6 md:grid-cols-2">
+              {items.slice(page * 4, page * 4 + 4).map((project, index) => <ProjectCard key={project.id} project={project} index={page * 4 + index} onOpen={onOpen} className="w-full self-start" />)}
+            </div>
+          ))}
+        </div>
+      </div> : <div ref={railRef} onScroll={syncControls} className="flex w-full snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={onOpen} className="w-[85%] flex-none snap-start sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]" />)}
-      </div>
+      </div>}
+      {showControls && items.length >= 4 && <div className="mt-1 flex justify-end gap-2">
+        <button type="button" onClick={() => move(-1)} disabled={previousDisabled} aria-label={`Projetos anteriores: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft size={18} /></button>
+        <button type="button" onClick={() => move(1)} disabled={!canGoNext} aria-label={`Próximos projetos: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} /></button>
+      </div>}
     </section>
   );
 }
@@ -420,14 +468,10 @@ export default function Works({ catalog = false }) {
     .filter((project) => project.featured)
     .sort((left, right) => left.featuredOrder - right.featuredOrder)
     .slice(0, 4);
-  const filters = ["All", ...categories];
+  const filters = ["All", ...(catalog ? categories : [...new Set(featuredProjects.map((project) => project.category))])];
   const visibleProjects = catalog
     ? activeFilter === "All" ? projectList : projectList.filter((project) => project.category === activeFilter)
-    : featuredProjects;
-  const categoryGroups = categories.map((category) => ({
-    category,
-    items: projectList.filter((project) => project.category === category),
-  }));
+    : featuredProjects.filter((project) => activeFilter === "All" || project.category === activeFilter);
 
   return (
     <section id="works" className="py-16 sm:py-20 bg-gray-900/20">
@@ -448,13 +492,13 @@ export default function Works({ catalog = false }) {
         </motion.div>
 
         {/* Filtros */}
-        {catalog && <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
+        <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
           {filters.map(filter => (
             <button
               key={filter}
               onClick={() => {
                 setActiveFilter(filter);
-                setSearchParams(filter === "All" ? {} : { category: filter });
+                if (catalog) setSearchParams(filter === "All" ? {} : { category: filter });
               }}
               className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
                 ${activeFilter === filter
@@ -465,15 +509,16 @@ export default function Works({ catalog = false }) {
               {filter === "All" ? t("works.all") : filter}
             </button>
           ))}
-        </div>}
+        </div>
 
         {catalog ? <div>
           {visibleProjects.length > 0
-            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} />
+            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages showControls />
             : <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
         </div> : <div>
-          {categoryGroups.map(({ category, items }) => <CategoryCarousel key={category} category={category} items={items} onOpen={setSelectedProject} />)}
-          {categoryGroups.length === 0 && <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
+          {visibleProjects.length > 0
+            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages />
+            : <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
         </div>}
 
         {!catalog && (
