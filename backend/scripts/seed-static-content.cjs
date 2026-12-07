@@ -73,6 +73,8 @@ async function seedMissing(label, delegate, rows, select, keyOf) {
 }
 
 async function main() {
+  const blogsOnly = process.argv.includes('--blogs-only');
+  const testimonialsOnly = process.argv.includes('--testimonials-only');
   const projects = variable('src/Components/Site/Works.jsx', 'projects').map((item, sortOrder) => ({
     title: item.title,
     description: item.description || '',
@@ -123,24 +125,27 @@ async function main() {
     readTime: item.readTime,
   }));
 
-  const categoryNames = [...new Set(projects.map((project) => project.category))];
-  let categoryCount = await prisma.projectCategory.count();
-  for (const name of categoryNames) {
-    const exists = await prisma.projectCategory.findFirst({ where: { name: { equals: name, mode: 'insensitive' } } });
-    if (exists) continue;
-    if (categoryCount >= 5) throw new Error('The static content needs more than the allowed five project categories.');
-    await prisma.projectCategory.create({ data: { name, sortOrder: categoryCount } });
-    categoryCount += 1;
+  if (!blogsOnly && !testimonialsOnly) {
+    const categoryNames = [...new Set(projects.map((project) => project.category))];
+    let categoryCount = await prisma.projectCategory.count();
+    for (const name of categoryNames) {
+      const exists = await prisma.projectCategory.findFirst({ where: { name: { equals: name, mode: 'insensitive' } } });
+      if (exists) continue;
+      if (categoryCount >= 5) throw new Error('The static content needs more than the allowed five project categories.');
+      await prisma.projectCategory.create({ data: { name, sortOrder: categoryCount } });
+      categoryCount += 1;
+    }
+
+    await seedMissing('Projects', prisma.project, projects, { title: true }, (item) => item.title);
+    await seedMissing('Services', prisma.service, services, { name: true }, (item) => item.name);
+    await seedMissing('Experiences', prisma.experience, experiences, { title: true }, (item) => item.title);
+    await seedMissing('Education', prisma.education, education, { course: true }, (item) => item.course);
+    await seedMissing('Skills', prisma.skill, skills, { name: true }, (item) => item.name);
   }
+  if (!blogsOnly) await seedMissing('Testimonials', prisma.testimonial, testimonials, { name: true, company: true }, (item) => `${item.name}::${item.company}`);
+  if (!testimonialsOnly) await seedMissing('Blogs', prisma.blog, blogs, { title: true }, (item) => item.title);
 
-  await seedMissing('Projects', prisma.project, projects, { title: true }, (item) => item.title);
-  await seedMissing('Services', prisma.service, services, { name: true }, (item) => item.name);
-  await seedMissing('Experiences', prisma.experience, experiences, { title: true }, (item) => item.title);
-  await seedMissing('Education', prisma.education, education, { course: true }, (item) => item.course);
-  await seedMissing('Skills', prisma.skill, skills, { name: true }, (item) => item.name);
-  await seedMissing('Testimonials', prisma.testimonial, testimonials, { name: true, company: true }, (item) => `${item.name}::${item.company}`);
-  await seedMissing('Blogs', prisma.blog, blogs, { title: true }, (item) => item.title);
-
+  if (blogsOnly || testimonialsOnly) return;
   const settings = await prisma.siteSetting.upsert({
     where: { id: 'site' },
     create: { id: 'site', name: 'Geraldo Chin', email: 'geeraldochin@gmail.com' },

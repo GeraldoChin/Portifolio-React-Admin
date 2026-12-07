@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -9,14 +10,28 @@ export default function Navbar() {
   const [lastScrollY, setLastScrollY] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
+  const { language, setLanguage, t } = useLanguage();
 
   const navItems = [
-    { name: "Home", href: "#home", type: "scroll" },
-    { name: "About", href: "/about", type: "route" },
-    { name: "Service", href: "#service", type: "scroll" },
-    { name: "Resume", href: "/resume", type: "route" },
-    { name: "Contact", href: "#contact", type: "scroll" },
+    { key: "nav.home", href: "#home", type: "scroll" },
+    { key: "nav.about", href: "/about", type: "route" },
+    { key: "nav.services", href: "#service", type: "scroll" },
+    { key: "nav.resume", href: "/resume", type: "route" },
+    { key: "nav.contact", href: "#contact", type: "scroll" },
   ];
+
+  const languageOptions = (
+    <select
+      value={language}
+      onChange={(event) => setLanguage(event.target.value)}
+      aria-label={t("nav.language")}
+      className="cursor-pointer rounded-full border border-white/15 bg-gray-900 px-2.5 py-2 text-xs font-semibold text-white outline-none transition hover:border-violet-400 focus:ring-2 focus:ring-violet-400 sm:px-3"
+    >
+      <option value="en">EN</option>
+      <option value="es">ES</option>
+      <option value="pt">PT</option>
+    </select>
+  );
 
   // Remove o link da página atual (para rotas)
   const filteredNavItems = navItems.filter(item => {
@@ -85,12 +100,12 @@ export default function Navbar() {
 
             <ul className="hidden md:flex items-center gap-8">
               {filteredNavItems.map((item) => (
-                <li key={item.name}>
+                <li key={item.key}>
                   <button
                     onClick={() => handleClick(item)}
                     className="text-white text-sm hover:text-purple-400 transition"
                   >
-                    {item.name}
+                    {t(item.key)}
                   </button>
                 </li>
               ))}
@@ -99,15 +114,23 @@ export default function Navbar() {
                   onClick={() => navigate("/hireme")}
                   className="flex-shrink-0 flex items-center gap-2 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] hover:opacity-90 px-6 py-3 rounded-full font-semibold text-sm transition-all hover:shadow-[0_0_24px_rgba(167,139,250,0.4)] self-start sm:self-auto"
                 >
-                  Hire Me
+                  {t("nav.hire")}
                 </button>
+              </li>
+              <li className="flex items-center" title={t("nav.language")}>
+                {languageOptions}
               </li>
             </ul>
 
-            <div className="md:hidden flex items-center">
+            <div className="flex items-center gap-2 md:hidden">
+              <div title={t("nav.language")}>
+                {languageOptions}
+              </div>
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="text-white text-2xl"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
               >
                 {menuOpen ? <FaTimes /> : <FaBars />}
               </button>
@@ -126,12 +149,12 @@ export default function Navbar() {
               >
                 <ul className="flex flex-col gap-4 px-6 py-4">
                   {filteredNavItems.map((item) => (
-                    <li key={item.name}>
+                    <li key={item.key}>
                       <button
                         onClick={() => handleClick(item)}
                         className="text-white text-lg hover:text-purple-400 transition block text-left w-full"
                       >
-                        {item.name}
+                        {t(item.key)}
                       </button>
                     </li>
                   ))}
@@ -140,7 +163,7 @@ export default function Navbar() {
                       onClick={() => navigate("/hireme")}
                       className="bg-purple-500 hover:bg-purple-600 text-white font-bold px-6 py-2 rounded-full transition block text-center w-full"
                     >
-                      Hire Me
+                      {t("nav.hire")}
                     </button>
                   </li>
                 </ul>

@@ -46,29 +46,67 @@ export class ProjectsService {
     return project;
   }
 
-  async create(dto: CreateProjectDto, image?: Express.Multer.File) {
+  async create(dto: CreateProjectDto, images: Express.Multer.File[] = []) {
     await this.assertCategory(dto.category);
     await this.assertFeaturedLimit(dto.featured);
-    const uploaded = image ? await this.cloudinary.upload(image.buffer) : undefined;
-    return this.prisma.project.create({ data: { ...dto, techs: dto.techs || [], imageUrl: uploaded?.secure_url, imagePublicId: uploaded?.public_id } });
+    const { coverImageIndex, ...projectData } = dto;
+    const uploaded = await Promise.all(images.map((image) => this.cloudinary.upload(image.buffer)));
+    const selectedIndex = coverImageIndex ?? 0;
+    if (uploaded.length && selectedIndex >= uploaded.length) throw new BadRequestException('Selecione uma imagem de capa válida.');
+    const cover = uploaded[selectedIndex];
+    return this.prisma.project.create({
+      data: {
+        ...projectData,
+        techs: dto.techs || [],
+        gallery: uploaded.map((image) => image.secure_url),
+        galleryPublicIds: uploaded.map((image) => image.public_id),
+        imageUrl: cover?.secure_url,
+        imagePublicId: cover?.public_id,
+      },
+    });
   }
 
-  async update(id: string, dto: UpdateProjectDto, image?: Express.Multer.File) {
+  async update(id: string, dto: UpdateProjectDto, images: Express.Multer.File[] = []) {
     const current = await this.findOne(id);
     if (dto.category !== undefined) await this.assertCategory(dto.category);
     if (dto.featured === true && !current.featured) await this.assertFeaturedLimit(true);
-    const uploaded = image ? await this.cloudinary.upload(image.buffer) : undefined;
-    const data: Prisma.ProjectUpdateInput = { ...dto };
-    if (uploaded) { data.imageUrl = uploaded.secure_url; data.imagePublicId = uploaded.public_id; }
+    const { coverImageIndex, gallery: requestedGallery, ...projectData } = dto;
+    const uploaded = await Promise.all(images.map((image) => this.cloudinary.upload(image.buffer)));
+    const gallery = current.gallery.length ? [...current.gallery] : [];
+    const publicIds = gallery.map((url, index) => current.galleryPublicIds[index] || (url === current.imageUrl ? current.imagePublicId : '') || '');
+    if (current.imageUrl && !gallery.includes(current.imageUrl)) {
+      gallery.unshift(current.imageUrl);
+      publicIds.unshift(current.imagePublicId || '');
+    }
+    const retainedGallery = requestedGallery ?? gallery;
+    const retainedPublicIds = retainedGallery.map((url) => {
+      const existingIndex = gallery.indexOf(url);
+      return existingIndex >= 0 ? publicIds[existingIndex] : '';
+    });
+    const nextGallery = [...retainedGallery, ...uploaded.map((image) => image.secure_url)];
+    const nextPublicIds = [...retainedPublicIds, ...uploaded.map((image) => image.public_id)];
+    const selectedIndex = coverImageIndex ?? Math.max(0, gallery.findIndex((url) => url === current.imageUrl));
+    if (nextGallery.length && selectedIndex >= nextGallery.length) throw new BadRequestException('Selecione uma imagem de capa válida.');
+    const data: Prisma.ProjectUpdateInput = {
+      ...projectData,
+      gallery: nextGallery,
+      galleryPublicIds: nextPublicIds,
+      imageUrl: nextGallery[selectedIndex] ?? null,
+      imagePublicId: nextPublicIds[selectedIndex] ?? null,
+    };
     const updated = await this.prisma.project.update({ where: { id }, data });
-    if (uploaded && current.imagePublicId) await this.cloudinary.remove(current.imagePublicId);
+    const nextPublicIdSet = new Set(nextPublicIds.filter(Boolean));
+    const removedPublicIds = [...new Set([...(current.galleryPublicIds || []), current.imagePublicId].filter((publicId): publicId is string => Boolean(publicId)))]
+      .filter((publicId) => !nextPublicIdSet.has(publicId));
+    await Promise.all(removedPublicIds.map((publicId) => this.cloudinary.remove(publicId)));
     return updated;
   }
 
   async remove(id: string) {
     const project = await this.findOne(id);
     const deleted = await this.prisma.project.delete({ where: { id } });
-    await this.cloudinary.remove(project.imagePublicId);
+    const publicIds = [...new Set([...(project.galleryPublicIds || []), project.imagePublicId].filter(Boolean))];
+    await Promise.all(publicIds.map((publicId) => this.cloudinary.remove(publicId)));
     return deleted;
   }
 

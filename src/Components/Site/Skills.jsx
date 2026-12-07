@@ -3,6 +3,7 @@ import { FaQuestionCircle, FaReact, FaHtml5, FaCss3Alt, FaNodeJs } from "react-i
 import { SiTailwindcss, SiJavascript, SiTypescript } from "react-icons/si";
 import { motion, useInView } from "framer-motion";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
 
 // 🔹 Ícone + cor oficial de cada tecnologia
 const Icons = {
@@ -16,6 +17,7 @@ const Icons = {
 };
 
 export default function Skills() {
+  const { t } = useLanguage();
   // 🔹 Dados estáticos das skills
   const [skills, setSkills] = useState([
     { name: "React", icon: "FaReact", percent: 50 },
@@ -70,11 +72,9 @@ export default function Skills() {
         {/* Título */}
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-            My Skills
+            {t("skills.title")}
           </h2>
-          <p className="text-purple-300 max-w-2xl mx-auto">
-            Transformamos as suas ideias e os seus desejos em um projeto web único que inspira você e os seus clientes.
-          </p>
+          <p className="text-purple-300 max-w-2xl mx-auto">{t("skills.intro")}</p>
         </div>
 
         {/* Grid de Skills */}

@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, UseInterceptors, UploadedFile, ParseUUIDPipe, ParseFilePipe, MaxFileSizeValidator, FileTypeValidator } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { BadRequestException, Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, UseInterceptors, UploadedFiles, ParseUUIDPipe } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateProjectDto } from './dto/create-project.dto';
@@ -7,7 +7,13 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { CreateProjectCategoryDto } from './dto/create-project-category.dto';
 import { ProjectsService } from './projects.service';
 
-const imageUpload = FileInterceptor('image', { storage: memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const imageUpload = FilesInterceptor('images', 10, { storage: memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const validateImages = (images: Express.Multer.File[] = []) => {
+  const allowed = /^image\/(jpeg|png|webp|gif)$/;
+  if (images.some((image) => !allowed.test(image.mimetype) || image.size > 5 * 1024 * 1024)) {
+    throw new BadRequestException('Envie até 10 imagens JPEG, PNG, WebP ou GIF, com no máximo 5 MB cada.');
+  }
+};
 
 @Controller('projects')
 export class ProjectsController {
@@ -29,15 +35,17 @@ export class ProjectsController {
   @Post()
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(imageUpload)
-  create(@Body() dto: CreateProjectDto, @UploadedFile(new ParseFilePipe({ validators: [new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp|gif)$/ })], fileIsRequired: false })) image?: Express.Multer.File) {
-    return this.projects.create(dto, image);
+  create(@Body() dto: CreateProjectDto, @UploadedFiles() images: Express.Multer.File[] = []) {
+    validateImages(images);
+    return this.projects.create(dto, images);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(imageUpload)
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProjectDto, @UploadedFile(new ParseFilePipe({ validators: [new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp|gif)$/ })], fileIsRequired: false })) image?: Express.Multer.File) {
-    return this.projects.update(id, dto, image);
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProjectDto, @UploadedFiles() images: Express.Multer.File[] = []) {
+    validateImages(images);
+    return this.projects.update(id, dto, images);
   }
 
   @Delete(':id')

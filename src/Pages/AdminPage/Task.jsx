@@ -206,8 +206,9 @@ export default function ProjectsPage() {
       </div>
 
       {/* Tabela */}
-      <div className="bg-gray-900/80 rounded-xl p-6 overflow-x-auto">
-        <table className="w-full text-gray-300">
+      <div className="rounded-xl bg-gray-900/80 p-3 sm:p-6">
+        <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[600px] text-gray-300">
           <thead>
             <tr className="border-b border-gray-700">
               <th className="p-3">Título</th>
@@ -243,11 +244,27 @@ export default function ProjectsPage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="space-y-3 md:hidden">
+          {projects.map((p) => (
+            <article key={p.id} className="rounded-lg border border-white/10 bg-gray-950/70 p-4 text-sm">
+              <h3 className="break-words font-semibold text-white">{p.title}</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-violet-500/10 px-2.5 py-1 text-violet-300">{p.category}</span>
+                <span className="rounded-full bg-gray-800 px-2.5 py-1 text-gray-300">{p.status}</span>
+              </div>
+              <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+                <button type="button" onClick={() => openForm(p)} aria-label={`Editar ${p.title}`} className="rounded-lg bg-gray-800 p-2.5 text-violet-300"><FaEdit /></button>
+                <button type="button" onClick={() => deleteProject(p.id)} aria-label={`Excluir ${p.title}`} className="rounded-lg bg-red-800/70 p-2.5 text-red-200"><FaTrash /></button>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <form
             onSubmit={handleSubmit}
             className="bg-gray-900 p-6 rounded-xl w-full max-w-lg space-y-4"

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
   const [profileName, setProfileName] = useState("Geraldo Chin");
   const [profileEmail, setProfileEmail] = useState("");
 
@@ -17,7 +19,7 @@ export default function Footer() {
 
   return (
     <footer className="text-center py-10 border-t border-purple-500/20 ">
-      <div className="max-w-6xl mx-auto px-6 flex flex-col items-center gap-6">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 sm:px-6">
 
         {/* Logo */}
         <div className="flex items-center justify-center gap-2 mb-4">
@@ -29,13 +31,16 @@ export default function Footer() {
 
         {/* Navigation Links */}
         <div className="flex flex-wrap justify-center gap-6 mb-4">
-          {["Home", "About", "Service", "Resume", "Skills", "Contact"].map((link, i) => (
+          {[
+            ["Home", "nav.home"], ["About", "nav.about"], ["Service", "nav.services"],
+            ["Resume", "nav.resume"], ["Skills", "skills.title"], ["Contact", "nav.contact"],
+          ].map(([link, key]) => (
             <a
-              key={i}
+              key={key}
               href={`#${link.toLowerCase()}`}
               className="text-[#a78bfa] hover:text-white transition"
             >
-              {link}
+              {t(key)}
             </a>
           ))}
         </div>
@@ -43,9 +48,7 @@ export default function Footer() {
         {profileEmail && <a href={`mailto:${profileEmail}`} className="text-sm text-gray-400 hover:text-white">{profileEmail}</a>}
 
         {/* Copyright */}
-        <p className="text-[#a78bfa] text-sm">
-          © 2024 Geraldo Chin. All rights reserved.
-        </p>
+        <p className="break-words text-[#a78bfa] text-sm">© {new Date().getFullYear()} Geraldo Chin. {t("footer.rights")}</p>
       </div>
     </footer>
   );

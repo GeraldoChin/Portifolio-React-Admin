@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { FaPhone, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Contact() {
+  const { t } = useLanguage();
   const infoRef = useRef(null);
   const formRef = useRef(null);
   const [isSending, setIsSending] = useState(false);
@@ -80,7 +82,7 @@ export default function Contact() {
       if (!response.ok) throw new Error(result.error || "Não foi possível enviar a mensagem.");
 
       form.reset();
-      setStatus({ type: "success", message: "Mensagem enviada com sucesso. Obrigado pelo contacto!" });
+      setStatus({ type: "success", message: t("contact.success") });
     } catch (error) {
       setStatus({ type: "error", message: error.message || "Erro de ligação. Tente novamente mais tarde." });
     } finally {
@@ -96,14 +98,10 @@ export default function Contact() {
  {/* Info */}
 <div ref={infoRef}>
   <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-    Vamos trabalhar juntos!
+    {t("contact.title")}
   </h2>
 
-  <p className="text-white/70 mb-8 leading-relaxed max-w-md text-sm sm:text-base">
-    Desenvolvo e crio soluções digitais simples, modernas e eficientes.
-    Tenho paixão pelo que faço e transformo ideias em experiências
-    digitais funcionais.
-  </p>
+  <p className="text-white/70 mb-8 leading-relaxed max-w-md text-sm sm:text-base">{t("contact.intro")}</p>
 
   <div className="flex flex-col gap-5 sm:gap-6">
     {contactItems.map(({ icon: Icon, label, value }) => (
@@ -114,7 +112,7 @@ export default function Contact() {
 
         <div>
           <h4 className="text-[#a78bfa] text-xs sm:text-sm mb-0.5">
-            {label}
+            {t(label.includes("Email") ? "contact.email" : label.includes("Contacte") ? "contact.phone" : "contact.address")}
           </h4>
           <p className="text-white/80 text-sm sm:text-base">
             {value}
@@ -134,17 +132,17 @@ export default function Contact() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col">
-                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">Nome *</label>
+                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">{t("contact.name")} *</label>
                   <input
                     type="text"
                     name="name"
-                    placeholder="Name *"
+                    placeholder={`${t("contact.name")} *`}
                     required
                     className="bg-gray-900/60 border border-[#a78bfa]/20 rounded-md p-3 text-white text-sm placeholder:text-white/40 focus:border-[#a78bfa] focus:ring-1 focus:ring-[#a78bfa]/30 outline-none transition"
                   />
                 </div>
                 <div className="flex flex-col">
-                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">Email *</label>
+                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">{t("contact.email")} *</label>
                   <input
                     type="email"
                     name="email"
@@ -156,20 +154,20 @@ export default function Contact() {
               </div>
 
               <div className="flex flex-col">
-                <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">Assunto *</label>
+                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">{t("contact.subject")} *</label>
                 <input
                   type="text"
                   name="subject"
-                  placeholder="Assunto *"
+                  placeholder={`${t("contact.subject")} *`}
                   required
                   className="bg-gray-900/60 border border-[#a78bfa]/20 rounded-md p-3 text-white text-sm placeholder:text-white/40 focus:border-[#a78bfa] focus:ring-1 focus:ring-[#a78bfa]/30 outline-none transition"
                 />
               </div>
 
               <div className="flex flex-col">
-                <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">Mensagem *</label>
+                  <label className="text-[#a78bfa] text-xs sm:text-sm mb-1">{t("contact.message")} *</label>
                 <textarea
-                  placeholder="Mensagem *"
+                  placeholder={`${t("contact.message")} *`}
                   name="message"
                   required
                   className="bg-gray-900/60 border border-[#a78bfa]/20 rounded-md p-3 text-white text-sm placeholder:text-white/40 focus:border-[#a78bfa] focus:ring-1 focus:ring-[#a78bfa]/30 outline-none min-h-[120px] resize-y transition"
@@ -187,7 +185,7 @@ export default function Contact() {
                 disabled={isSending}
                 className="w-full mt-2 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] hover:opacity-90 text-white font-semibold py-3 px-6 rounded-lg transition shadow-md shadow-purple-500/20 text-sm sm:text-base"
               >
-                {isSending ? "A enviar..." : "Enviar mensagem"}
+                {isSending ? t("contact.sending") : t("contact.send")}
               </button>
             </form>
           </div>

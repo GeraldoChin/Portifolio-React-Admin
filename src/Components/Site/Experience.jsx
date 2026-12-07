@@ -1,6 +1,8 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
+import { translateContent, translateExperienceTitle } from "../../lib/contentTranslations";
 const experienceData = [
   {
     id: 1,
@@ -58,23 +60,28 @@ function AnimatedCard({ children, index }) {
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.1, ease: "easeOut" }}
-      className="relative pl-8 bg-gray-900/50 backdrop-blur-sm border border-white/5 rounded-lg p-4 md:p-5 hover:scale-[1.02] hover:border-[#a78bfa]/30 transition-all duration-300"
+      className="group relative min-h-[144px] overflow-hidden rounded-xl border border-[#a78bfa]/15 bg-gradient-to-br from-[#170f22] to-gray-900/80 p-4 backdrop-blur-sm transition-all duration-300 hover:border-[#a78bfa]/45 sm:p-5"
     >
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#a78bfa]/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
       {children}
     </motion.div>
   );
 }
 
 function SectionBlock({ title, items, renderCard }) {
+  const { t, language } = useLanguage();
+  const translatedTitle = title.includes("Experience")
+    ? t("experience.title")
+    : t("education.title");
   return (
     <div>
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent mb-6">
-        {title}
+      <h2 className="mb-6 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:mb-7 sm:text-3xl">
+        {translatedTitle}
       </h2>
       <div className="flex flex-col gap-4">
         {items.map((item, i) => (
           <AnimatedCard key={item.id} index={i}>
-            {renderCard(item)}
+            {renderCard(item, language)}
           </AnimatedCard>
         ))}
       </div>
@@ -83,7 +90,7 @@ function SectionBlock({ title, items, renderCard }) {
 }
 
 export default function Resume() {
-  const [experienceItems, setExperienceItems] = useState(experienceData.map((item) => ({ ...item, title: item.role, description: item.desc })));
+  const [experienceItems, setExperienceItems] = useState(experienceData);
   const [educationItems, setEducationItems] = useState(educationData);
 
   useEffect(() => {
@@ -95,30 +102,24 @@ export default function Resume() {
 
   return (
     <section id="resume" className="py-16 sm:py-20 bg-[#0d0b14]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-14 sm:gap-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8">
 
         {/* ── Experience ── */}
         <SectionBlock
           title="💼 My Experience"
           items={experienceItems}
-          renderCard={(item) => (
-            <>
-              <span className="absolute -left-1.5 top-6 w-3 h-3 rounded-full bg-[#a78bfa]" />
-              <div className="border-l border-white/10 pl-4 sm:pl-5">
-                <div className="text-[#8b5cf6] text-xs mb-1">{item.period}</div>
-                <h3 className="text-sm sm:text-base md:text-lg font-bold mb-1 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] bg-clip-text text-transparent">
-                  {item.title}
+          renderCard={(item, language) => (
+            <div className="min-w-0">
+                <span className="mb-3 inline-flex max-w-full rounded-full border border-[#a78bfa]/20 bg-[#a78bfa]/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#c4b5fd] sm:text-[11px]">
+                  {translateContent(language, item.period, 1)}
+                </span>
+                <h3 className="break-words text-base font-bold leading-snug text-white sm:text-lg">
+                  {translateExperienceTitle(language, item.title)}
                 </h3>
-                <h4 className="text-sm md:text-base font-medium text-[#a78bfa]/80">
-                  {item.company}
+                <h4 className="mt-1 break-words text-sm font-medium text-[#b9a2ff]">
+                  {translateContent(language, item.company)}
                 </h4>
-                {item.description && (
-                  <p className="text-gray-300 text-xs sm:text-sm mt-1 leading-relaxed">
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            </>
+            </div>
           )}
         />
 
@@ -126,24 +127,18 @@ export default function Resume() {
         <SectionBlock
           title="🎓 My Education"
           items={educationItems}
-          renderCard={(item) => (
-            <>
-              <span className="absolute -left-1.5 top-6 w-3 h-3 rounded-full bg-[#a78bfa]" />
-              <div className="border-l border-white/10 pl-4 sm:pl-5">
-                <div className="text-[#8b5cf6] text-xs mb-1">{item.period}</div>
-                <h3 className="text-sm sm:text-base md:text-lg font-bold mb-1 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] bg-clip-text text-transparent">
-                  {item.course}
+          renderCard={(item, language) => (
+            <div className="min-w-0">
+                <span className="mb-3 inline-flex max-w-full rounded-full border border-[#a78bfa]/20 bg-[#a78bfa]/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#c4b5fd] sm:text-[11px]">
+                  {translateContent(language, item.course, 1)}
+                </span>
+                <h3 className="break-words text-base font-bold leading-snug text-white sm:text-lg">
+                  {translateContent(language, item.course)}
                 </h3>
-                <h4 className="text-sm md:text-base font-medium text-[#a78bfa]/80">
+                <h4 className="mt-1 break-words text-sm font-medium text-[#b9a2ff]">
                   {item.institution}
                 </h4>
-                {item.description && (
-                  <p className="text-gray-300 text-xs sm:text-sm mt-1 leading-relaxed">
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            </>
+            </div>
           )}
         />
 

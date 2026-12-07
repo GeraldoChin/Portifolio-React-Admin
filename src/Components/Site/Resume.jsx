@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
 import {
   FaBriefcase,
   FaGraduationCap,
@@ -12,6 +12,8 @@ import {
 
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import { useLanguage } from "../../lib/LanguageContext";
+import { translateContent, translateResume } from "../../lib/contentTranslations";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -22,45 +24,45 @@ const experience = [
   {
     role:    "Frontend Developer",
     company: "Freelance",
-    period:  "2026 — Atual",
+    period:  "2026 â€” Atual",
     type:    "Remoto",
-    desc:    "Desenvolvimento de websites e landing pages responsivas utilizando React, Tailwind CSS e JavaScript. Integração com APIs REST e versionamento com Git/GitHub.",
+    desc:    "Desenvolvimento de websites e landing pages responsivas utilizando React, Tailwind CSS e JavaScript. IntegraÃ§Ã£o com APIs REST e versionamento com Git/GitHub.",
     tags:    ["React", "JavaScript", "TailwindCSS", "Git"],
   },
   {
     role:    "Web Developer",
     company: "Universidade Zambeze (CETIC)",
-    period:  "Dec 2025 — Jan 2026",
+    period:  "Dec 2025 â€” Jan 2026",
     type:    "Presencial",
-    desc:    "Desenvolvimento de site académico para apoio institucional, incluindo levantamento de requisitos e colaboração com equipa técnica.",
+    desc:    "Desenvolvimento de site acadÃ©mico para apoio institucional, incluindo levantamento de requisitos e colaboraÃ§Ã£o com equipa tÃ©cnica.",
     tags:    ["HTML", "CSS", "JavaScript", "React", "TailwindCSS", "Git", "GitHub"],
   },
   {
     role:    "Student Developer",
-    company: "Projetos Acadêmicos",
-    period:  "2023 — 2026",
-    type:    "Acadêmico",
-    desc:    "Desenvolvimento de projetos como sistema de cobrança de taxas diárias, com versionamento em Git/GitHub e aplicação de conceitos de engenharia de software.",
+    company: "Projetos AcadÃªmicos",
+    period:  "2023 â€” 2026",
+    type:    "AcadÃªmico",
+    desc:    "Desenvolvimento de projetos como sistema de cobranÃ§a de taxas diÃ¡rias, com versionamento em Git/GitHub e aplicaÃ§Ã£o de conceitos de engenharia de software.",
     tags:    ["JavaScript", "Git", "MySQL", "Node.js", "Express", "React", "TailwindCSS"],
   },
 ];const education = [
   {
-    degree: "Licenciatura em Engenharia Informática",
+    degree: "Licenciatura em Engenharia InformÃ¡tica",
     school: "Universidade Zambeze (UniZambeze)",
-    period: "2026 — (Em curso)",
-    desc:   "Formação em desenvolvimento de software, engenharia de sistemas e trabalho em equipe com foco em aplicações web.",
+    period: "2026 â€” (Em curso)",
+    desc:   "FormaÃ§Ã£o em desenvolvimento de software, engenharia de sistemas e trabalho em equipe com foco em aplicaÃ§Ãµes web.",
   },
   {
     degree: "Desenvolvimento Web",
     school: "Universidade Zambeze (CETIC)",
-    period: "2023 — 2026",
-    desc:   "Aprendizagem prática em desenvolvimento de websites, integração de APIs e versionamento com Git.",
+    period: "2023 â€” 2026",
+    desc:   "Aprendizagem prÃ¡tica em desenvolvimento de websites, integraÃ§Ã£o de APIs e versionamento com Git.",
   },
   {
     degree: "Front-End Development (React & JavaScript)",
-    school: "Formação Autodidata & Cursos Online",
-    period: "2024 — 2025",
-    desc:   "Estudo de React.js, JavaScript moderno (ES6+) e construção de interfaces responsivas com Tailwind CSS.",
+    school: "FormaÃ§Ã£o Autodidata & Cursos Online",
+    period: "2024 â€” 2025",
+    desc:   "Estudo de React.js, JavaScript moderno (ES6+) e construÃ§Ã£o de interfaces responsivas com Tailwind CSS.",
   },
 ];
 
@@ -72,13 +74,13 @@ const skillGroups = [
   },
   {
     icon:   <FaServer />,
-    label:  "Backend (Básico)",
+    label:  "Backend (BÃ¡sico)",
     skills: ["Node.js", "MySQL", "REST APIs"],
   },
   {
     icon:   <FaPalette />,
     label:  "UI & Web Design",
-    skills: ["Responsive Design", "UI Básico", "Componentização"],
+    skills: ["Responsive Design", "UI BÃ¡sico", "ComponentizaÃ§Ã£o"],
   },
   {
     icon:   <FaTools />,
@@ -88,30 +90,53 @@ const skillGroups = [
 ];
 
 const certifications = [
-  { name: "HTML & CSS",        issuer: "Curso em Vídeo", year: "" },
+  { name: "HTML & CSS",        issuer: "Curso em VÃ­deo", year: "" },
   { name: "Git & GitHub",      issuer: "Tiago Matos",    year: "" },
   { name: "English Intermediate", issuer: "ABC Fluente", year: "" },
 ];
 function SectionLabel({ children }) {
+  const { t } = useLanguage();
+  const label = String(children);
+  const key = label.includes("Percurso") || label.includes("Exper")
+    ? "resume.experience"
+    : label.includes("Forma") || label.includes("Educa")
+      ? "resume.education"
+      : label.includes("Certifica")
+        ? "resume.certifications"
+        : label.includes("Compet") || label.includes("Stack")
+          ? "resume.skills"
+          : "resume.label";
   return (
     <div className="flex items-center gap-3 mb-2">
       <div className="w-6 h-px bg-[#a78bfa]" />
       <span className="text-[#a78bfa] text-[10px] tracking-[0.22em] uppercase font-semibold">
-        {children}
+        {t(key)}
       </span>
     </div>
   );
 }
 
 function SectionTitle({ children }) {
+  const { t } = useLanguage();
+  const label = String(children);
+  const key = label.includes("Exper")
+    ? "resume.experience"
+    : label.includes("Educa")
+      ? "resume.education"
+      : label.includes("Certif")
+        ? "resume.certifications"
+        : label.includes("Stack")
+          ? "resume.skills"
+          : null;
   return (
     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 sm:mb-8 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-      {children}
+      {key ? t(key) : children}
     </h2>
   );
 }
 
 export default function ResumePage() {
+  const { t, language } = useLanguage();
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-black text-white overflow-x-hidden">
 
@@ -125,7 +150,7 @@ export default function ResumePage() {
       <main className="flex-1 relative z-10 px-4 sm:px-6 lg:px-8 py-16 sm:py-20 mt-12">
         <div className="max-w-6xl mx-auto flex flex-col gap-16 sm:gap-20 lg:gap-24">
 
-          {/* ── HEADER ── */}
+          {/* â”€â”€ HEADER â”€â”€ */}
           <motion.section
             variants={stagger}
             initial="hidden"
@@ -134,7 +159,7 @@ export default function ResumePage() {
           >
             <div className="min-w-0">
               <motion.div variants={fadeUp}>
-                <SectionLabel>Currículo</SectionLabel>
+                <SectionLabel>CurrÃ­culo</SectionLabel>
               </motion.div>
 
               <motion.h1
@@ -143,7 +168,7 @@ export default function ResumePage() {
               >
                 Geraldo Chin
                 <span className="block text-lg sm:text-xl md:text-2xl font-normal mt-2 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-                  Fullstack Developer
+                  Full Stack Developer
                 </span>
               </motion.h1>
 
@@ -151,8 +176,8 @@ export default function ResumePage() {
                 variants={fadeUp}
                 className="flex flex-wrap gap-2 sm:gap-4 mt-4 sm:mt-5 text-xs sm:text-sm text-gray-500"
               >
-                {["📍 Disponível remotamente", "✉️ hello@geraldochin.dev", "🌐 geraldochin.dev"].map(i => (
-                  <span key={i}>{i}</span>
+                {["ðŸ“ DisponÃ­vel remotamente", "âœ‰ï¸ geeraldochin@gmail.com", "ðŸŒ geraldochin.dev"].map(i => (
+                  <span key={i}>{translateContent(language, i)}</span>
                 ))}
               </motion.div>
             </div>
@@ -165,12 +190,12 @@ export default function ResumePage() {
               className="flex-shrink-0 self-start sm:self-auto flex items-center gap-2 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] hover:opacity-90 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-sm transition-all hover:shadow-[0_0_24px_rgba(167,139,250,0.4)]"
             >
               <FaDownload size={12} />
-              Baixar PDF
+              {t("resume.download")}
             </motion.a>
           </motion.section>
 
-          {/* ── EXPERIENCE + EDUCATION ── */}
-          {/* Em mobile/tablet: coluna única; em lg+: duas colunas */}
+          {/* â”€â”€ EXPERIENCE + EDUCATION â”€â”€ */}
+          {/* Em mobile/tablet: coluna Ãºnica; em lg+: duas colunas */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12 lg:gap-16 items-start">
 
             {/* EXPERIENCE */}
@@ -181,7 +206,7 @@ export default function ResumePage() {
               viewport={{ once: true }}
             >
               <motion.div variants={fadeUp}><SectionLabel>Percurso profissional</SectionLabel></motion.div>
-              <motion.div variants={fadeUp}><SectionTitle>Experiência</SectionTitle></motion.div>
+              <motion.div variants={fadeUp}><SectionTitle>ExperiÃªncia</SectionTitle></motion.div>
 
               <div className="relative flex flex-col gap-0">
                 <div className="absolute left-[17px] top-3 bottom-3 w-px bg-purple-900/50" />
@@ -193,21 +218,21 @@ export default function ResumePage() {
                     </div>
 
                     <div className="bg-gray-900/50 border border-purple-900/30 rounded-2xl p-4 sm:p-6 hover:border-[#a78bfa]/30 transition-all duration-300 group-hover:bg-gray-900/80">
-                      {/* Cabeçalho do card — empilha em mobile */}
+                      {/* CabeÃ§alho do card â€” empilha em mobile */}
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                         <div>
-                          <h3 className="text-white font-semibold text-sm sm:text-base">{exp.role}</h3>
-                          <p className="text-[#a78bfa] text-xs sm:text-sm font-medium">{exp.company}</p>
+                          <h3 className="text-white font-semibold text-sm sm:text-base">{translateResume(language, "experience", i, 0, exp.role)}</h3>
+                          <p className="text-[#a78bfa] text-xs sm:text-sm font-medium">{translateResume(language, "experience", i, 1, exp.company)}</p>
                         </div>
                         <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-1 flex-shrink-0">
                           <span className="text-[10px] text-[#a78bfa] uppercase tracking-widest bg-[#a78bfa]/10 px-2 py-0.5 rounded-full border border-[#a78bfa]/20">
-                            {exp.period}
+                            {translateResume(language, "experience", i, 2, exp.period)}
                           </span>
-                          <span className="text-[10px] text-gray-600 uppercase tracking-wider">{exp.type}</span>
+                          <span className="text-[10px] text-gray-600 uppercase tracking-wider">{translateResume(language, "experience", i, 3, exp.type)}</span>
                         </div>
                       </div>
 
-                      <p className="text-gray-400 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">{exp.desc}</p>
+                      <p className="text-gray-400 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">{translateResume(language, "experience", i, 4, exp.desc)}</p>
 
                       <div className="flex flex-wrap gap-1.5 sm:gap-2">
                         {exp.tags.map(t => (
@@ -232,8 +257,8 @@ export default function ResumePage() {
                 whileInView="show"
                 viewport={{ once: true }}
               >
-                <motion.div variants={fadeUp}><SectionLabel>Formação</SectionLabel></motion.div>
-                <motion.div variants={fadeUp}><SectionTitle>Educação</SectionTitle></motion.div>
+                <motion.div variants={fadeUp}><SectionLabel>FormaÃ§Ã£o</SectionLabel></motion.div>
+                <motion.div variants={fadeUp}><SectionTitle>EducaÃ§Ã£o</SectionTitle></motion.div>
 
                 <div className="relative flex flex-col gap-0">
                   <div className="absolute left-[17px] top-3 bottom-3 w-px bg-purple-900/50" />
@@ -245,15 +270,15 @@ export default function ResumePage() {
                       </div>
 
                       <div className="bg-gray-900/50 border border-purple-900/30 rounded-2xl p-4 sm:p-5 hover:border-[#a78bfa]/30 transition-all duration-300">
-                        {/* Cabeçalho — empilha em mobile */}
+                        {/* CabeÃ§alho â€” empilha em mobile */}
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
-                          <h3 className="text-white font-semibold text-xs sm:text-sm leading-snug">{edu.degree}</h3>
+                          <h3 className="text-white font-semibold text-xs sm:text-sm leading-snug">{translateResume(language, "education", i, 0, edu.degree)}</h3>
                           <span className="self-start text-[10px] text-[#a78bfa] uppercase tracking-widest bg-[#a78bfa]/10 px-2 py-0.5 rounded-full border border-[#a78bfa]/20 flex-shrink-0">
-                            {edu.period}
+                            {translateResume(language, "education", i, 1, edu.period)}
                           </span>
                         </div>
                         <p className="text-[#a78bfa] text-xs font-medium mb-1.5">{edu.school}</p>
-                        <p className="text-gray-500 text-xs leading-relaxed">{edu.desc}</p>
+                        <p className="text-gray-500 text-xs leading-relaxed">{translateResume(language, "education", i, 2, edu.desc)}</p>
                       </div>
                     </motion.div>
                   ))}
@@ -267,7 +292,7 @@ export default function ResumePage() {
                 whileInView="show"
                 viewport={{ once: true }}
               >
-                <motion.div variants={fadeUp}><SectionLabel>Certificações</SectionLabel></motion.div>
+                <motion.div variants={fadeUp}><SectionLabel>CertificaÃ§Ãµes</SectionLabel></motion.div>
                 <motion.div variants={fadeUp}><SectionTitle>Certificados</SectionTitle></motion.div>
 
                 <div className="flex flex-col gap-2 sm:gap-3">
@@ -296,15 +321,15 @@ export default function ResumePage() {
             </div>
           </div>
 
-          {/* ── SKILLS GRID ── */}
+          {/* â”€â”€ SKILLS GRID â”€â”€ */}
           <motion.section
             variants={stagger}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
           >
-            <motion.div variants={fadeUp}><SectionLabel>Competências</SectionLabel></motion.div>
-            <motion.div variants={fadeUp}><SectionTitle>Stack técnica</SectionTitle></motion.div>
+            <motion.div variants={fadeUp}><SectionLabel>CompetÃªncias</SectionLabel></motion.div>
+            <motion.div variants={fadeUp}><SectionTitle>Stack tÃ©cnica</SectionTitle></motion.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {skillGroups.map((group, i) => (
@@ -318,14 +343,14 @@ export default function ResumePage() {
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#a78bfa]/10 border border-[#a78bfa]/20 flex items-center justify-center text-[#a78bfa] text-sm group-hover:bg-[#a78bfa]/20 transition-colors">
                       {group.icon}
                     </div>
-                    <span className="text-white font-semibold text-sm">{group.label}</span>
+                    <span className="text-white font-semibold text-sm">{translateContent(language, group.label)}</span>
                   </div>
 
                   <div className="flex flex-col gap-1.5 sm:gap-2">
                     {group.skills.map(skill => (
                       <div key={skill} className="flex items-center gap-2 text-gray-400 text-xs sm:text-sm">
                         <div className="w-1 h-1 rounded-full bg-[#a78bfa]/60 flex-shrink-0" />
-                        {skill}
+                        {translateContent(language, skill)}
                       </div>
                     ))}
                   </div>
@@ -334,7 +359,7 @@ export default function ResumePage() {
             </div>
           </motion.section>
 
-          {/* ── CTA STRIP ── */}
+          {/* â”€â”€ CTA STRIP â”€â”€ */}
           <motion.section
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -348,7 +373,7 @@ export default function ResumePage() {
             <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-10">
               <div>
                 <p className="text-white font-semibold text-base sm:text-lg mb-1">Tens um projeto em mente?</p>
-                <p className="text-gray-500 text-xs sm:text-sm">Estou disponível para novos desafios — vamos criar algo juntos.</p>
+                <p className="text-gray-500 text-xs sm:text-sm">Estou disponÃ­vel para novos desafios â€” vamos criar algo juntos.</p>
               </div>
               <div className="flex flex-wrap gap-2 sm:gap-3 flex-shrink-0">
                 <a

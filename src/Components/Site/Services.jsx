@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { FaCode, FaPencilRuler, FaSearch, FaShoppingCart, FaArrowRight, FaCheck, FaMobileAlt } from "react-icons/fa";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
+import { translateContent, translateServiceName } from "../../lib/contentTranslations";
 
 
 const services = [
@@ -164,6 +166,7 @@ function ServiceCard({ service, index, isActive, onClick }) {
 }
 
 export default function Services() {
+  const { t, language } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [serviceItems, setServiceItems] = useState(services);
 
@@ -183,13 +186,8 @@ export default function Services() {
 
    {/* título */}
 <div className="text-center mb-16">
-  <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-    Meus Serviços de Qualidade
-  </h2>
-  <p className="text-[#a78bfa]/70 max-w-2xl mx-auto">
-    Transformamos as suas ideias e os seus desejos em um projeto web único,
-    que inspira você e os seus clientes.
-  </p>
+  <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">{t("services.title")}</h2>
+  <p className="text-[#a78bfa]/70 max-w-2xl mx-auto">{t("services.intro")}</p>
 </div>
 
         {/* cards */}
@@ -197,7 +195,7 @@ export default function Services() {
           {serviceItems.map((service, i) => (
             <ServiceCard
               key={i}
-              service={service}
+              service={{ ...service, title: translateServiceName(language, service.title), short: language === "pt" ? service.short : translateContent(language, service.title, 0), desc: language === "pt" ? service.desc : translateContent(language, service.title, 1) }}
               index={i}
               isActive={i === activeIndex}
               onClick={() => setActiveIndex(i === activeIndex ? -1 : i)}

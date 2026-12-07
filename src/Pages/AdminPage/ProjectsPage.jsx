@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   FaPlus,
   FaEdit,
   FaTrash,
+  FaTimes,
   FaProjectDiagram,
   FaStar,
-  FaChartLine
+  FaChartLine,
+  FaChevronLeft,
+  FaChevronRight
 } from "react-icons/fa";
 import {
   PieChart,
@@ -24,6 +27,21 @@ const projectImageUrl = (image) => {
   return image.startsWith("http") || image.startsWith("/") ? image : `/assets/${image}`;
 };
 
+const PROJECTS_PER_PAGE = 6;
+
+function Pagination({ page, pageCount, onChange }) {
+  if (pageCount <= 1) return null;
+  return (
+    <nav aria-label="Paginação de projetos" className="flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm">
+      <span className="text-gray-400">Página {page} de {pageCount}</span>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => onChange(page - 1)} disabled={page <= 1} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-gray-800 px-3 py-2 text-gray-200 transition hover:border-violet-400/50 disabled:cursor-not-allowed disabled:opacity-40"><FaChevronLeft /> Anterior</button>
+        <button type="button" onClick={() => onChange(page + 1)} disabled={page >= pageCount} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-gray-800 px-3 py-2 text-gray-200 transition hover:border-violet-400/50 disabled:cursor-not-allowed disabled:opacity-40">Próxima <FaChevronRight /></button>
+      </div>
+    </nav>
+  );
+}
+
 async function projectRequest(url, options = {}) {
   const token = sessionStorage.getItem("portfolio_admin_token");
   const response = await fetch(url, {
@@ -36,7 +54,7 @@ async function projectRequest(url, options = {}) {
   }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    throw new Error(result.message || "Não foi possível concluir a operação.");
+    throw new Error(result.message || "NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.");
   }
   return response.status === 204 ? null : response.json();
 }
@@ -48,6 +66,7 @@ export default function ProjectsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [error, setError] = useState("");
+  const [projectsPage, setProjectsPage] = useState(1);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -56,26 +75,38 @@ export default function ProjectsPage() {
     status: "Planejado",
     featured: false,
     featuredOrder: "0",
-    image: null
+    showLiveSite: false,
+    liveUrl: "",
+    images: [],
+    coverImageIndex: 0,
   });
 
   const handleImageChange = (event) => {
-    const file = event.target.files?.[0] || null;
-    if (file && !ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    const files = Array.from(event.target.files || []);
+    if (files.some((file) => !ALLOWED_IMAGE_TYPES.includes(file.type))) {
       setError("Escolha uma imagem JPEG, PNG, WebP ou GIF.");
       event.target.value = "";
       return;
     }
-    if (file && file.size > MAX_IMAGE_SIZE) {
-      setError("A imagem deve ter no máximo 5 MB.");
+    if (files.some((file) => file.size > MAX_IMAGE_SIZE)) {
+      setError("A imagem deve ter no mÃ¡ximo 5 MB.");
+      event.target.value = "";
+      return;
+    }
+    if (files.length > 10 - formData.images.length) {
+      setError("Selecione até 10 imagens por projeto.");
       event.target.value = "";
       return;
     }
     setError("");
-    setFormData((current) => ({ ...current, image: file }));
+    setFormData((current) => {
+      const added = files.map((file) => ({ file, url: URL.createObjectURL(file), existing: false }));
+      return { ...current, images: [...current.images, ...added], coverImageIndex: current.images.length ? current.coverImageIndex : 0 };
+    });
+    event.target.value = "";
   };
 
-  // 🔹 Buscar projetos
+  // ðŸ”¹ Buscar projetos
   const fetchProjects = async () => {
     try {
       const [projectData, categoryData] = await Promise.all([
@@ -86,7 +117,7 @@ export default function ProjectsPage() {
       setCategories(categoryData);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Não foi possível carregar os projetos.");
+      setError(err.message || "NÃ£o foi possÃ­vel carregar os projetos.");
     }
   };
 
@@ -94,12 +125,16 @@ export default function ProjectsPage() {
     fetchProjects();
   }, []);
 
-  // 🔹 Abrir modal (novo ou editar)
+  // ðŸ”¹ Abrir modal (novo ou editar)
   const openForm = (project = null) => {
     setShowForm(true);
 
     if (project) {
       setEditingProject(project);
+      const projectImages = (project.gallery?.length ? project.gallery : project.imageUrl ? [project.imageUrl] : []).map((url) => ({ url: projectImageUrl(url), storedUrl: url, existing: true }));
+      if (project.imageUrl && !projectImages.some((image) => image.url === projectImageUrl(project.imageUrl))) {
+        projectImages.unshift({ url: projectImageUrl(project.imageUrl), storedUrl: project.imageUrl, existing: true });
+      }
       setFormData({
         title: project.title,
         description: project.description,
@@ -107,7 +142,10 @@ export default function ProjectsPage() {
         status: project.status,
         featured: project.featured,
         featuredOrder: String(project.featuredOrder || 0),
-        image: null
+        showLiveSite: Boolean(project.liveUrl),
+        liveUrl: project.liveUrl || "",
+        images: projectImages,
+        coverImageIndex: Math.max(0, projectImages.findIndex((image) => image.url === projectImageUrl(project.imageUrl))),
       });
     } else {
       setEditingProject(null);
@@ -118,12 +156,16 @@ export default function ProjectsPage() {
         status: "Planejado",
         featured: false,
         featuredOrder: "0",
-        image: null
+        showLiveSite: false,
+        liveUrl: "",
+        images: [],
+        coverImageIndex: 0,
       });
     }
   };
 
   const closeForm = () => {
+    formData.images.filter((image) => !image.existing).forEach((image) => URL.revokeObjectURL(image.url));
     setShowForm(false);
     setEditingProject(null);
     setFormData({
@@ -133,11 +175,14 @@ export default function ProjectsPage() {
       status: "Planejado",
       featured: false,
       featuredOrder: "0",
-      image: null
+      showLiveSite: false,
+      liveUrl: "",
+      images: [],
+      coverImageIndex: 0,
     });
   };
 
-  // 🔹 Criar / Editar
+  // ðŸ”¹ Criar / Editar
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -148,7 +193,12 @@ export default function ProjectsPage() {
     data.append("status", formData.status);
     data.append("featured", String(formData.featured));
     data.append("featuredOrder", formData.featuredOrder);
-    if (formData.image) data.append("image", formData.image);
+    data.append("liveUrl", formData.showLiveSite ? formData.liveUrl.trim() : "");
+    formData.images.forEach((image) => {
+      if (!image.existing && image.file) data.append("images", image.file);
+    });
+    data.append("gallery", JSON.stringify(formData.images.filter((image) => image.existing).map((image) => image.storedUrl || image.url)));
+    data.append("coverImageIndex", String(formData.coverImageIndex));
 
     try {
       if (editingProject) {
@@ -196,7 +246,7 @@ export default function ProjectsPage() {
     }
   };
 
-  // 🔹 Deletar
+  // ðŸ”¹ Deletar
   const deleteProject = async (id) => {
     if (!confirm("Deseja realmente excluir este projeto?")) return;
 
@@ -209,25 +259,28 @@ export default function ProjectsPage() {
     }
   };
 
-  // 🔹 Estatísticas
+  // ðŸ”¹ EstatÃ­sticas
   const statusCounts = [
-    { name: "Concluído", value: projects.filter(p => p.status === "Concluído").length },
+    { name: "ConcluÃ­do", value: projects.filter(p => p.status === "ConcluÃ­do").length },
     { name: "Em progresso", value: projects.filter(p => p.status === "Em progresso").length },
     { name: "Planejado", value: projects.filter(p => p.status === "Planejado").length },
   ];
 
   const COLORS = ["#16a34a", "#eab308", "#6b7280"];
+  const pageCount = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
+  const currentProjects = projects.slice((projectsPage - 1) * PROJECTS_PER_PAGE, projectsPage * PROJECTS_PER_PAGE);
+  useEffect(() => setProjectsPage((page) => Math.min(page, pageCount)), [pageCount]);
 
   const stats = [
     { title: "Total de Projetos", value: projects.length, icon: <FaProjectDiagram /> },
-    { title: "Concluídos", value: statusCounts[0].value, icon: <FaStar /> },
+    { title: "ConcluÃ­dos", value: statusCounts[0].value, icon: <FaStar /> },
     { title: "Em progresso", value: statusCounts[1].value, icon: <FaChartLine /> },
   ];
 
   return (
     <div className="space-y-8 animate-fadeIn p-6">
 
-      {/* Cabeçalho */}
+      {/* CabeÃ§alho */}
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-white">Gerenciar Projetos</h2>
         <button
@@ -243,13 +296,13 @@ export default function ProjectsPage() {
       <section className="rounded-xl border border-white/10 bg-gray-900/70 p-5">
         <div className="mb-4">
           <h3 className="font-semibold text-white">Categorias</h3>
-          <p className="text-xs text-gray-400">{categories.length}/5 categorias. As categorias em uso não podem ser removidas.</p>
+          <p className="text-xs text-gray-400">{categories.length}/5 categorias. As categorias em uso nÃ£o podem ser removidas.</p>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
           {categories.map((category) => (
             <span key={category.id} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-gray-800 px-3 py-1.5 text-sm text-gray-200">
               {category.name}
-              <button type="button" disabled={category._count.projects > 0} onClick={() => deleteCategory(category)} title={category._count.projects > 0 ? "Reatribua os projetos antes de remover" : "Remover categoria"} className="text-gray-400 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30">×</button>
+              <button type="button" disabled={category._count.projects > 0} onClick={() => deleteCategory(category)} title={category._count.projects > 0 ? "Reatribua os projetos antes de remover" : "Remover categoria"} className="text-gray-400 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30">Ã—</button>
             </span>
           ))}
           {categories.length === 0 && <span className="text-sm text-amber-300">Adicione uma categoria para poder criar projetos.</span>}
@@ -260,7 +313,7 @@ export default function ProjectsPage() {
         </form>
       </section>
 
-      {/* Cards + Gráfico */}
+      {/* Cards + GrÃ¡fico */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 grid sm:grid-cols-3 gap-6">
           {stats.map((s, i) => (
@@ -291,13 +344,20 @@ export default function ProjectsPage() {
 
       {/* Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map(p => (
+        {currentProjects.map(p => (
           <div key={p.id} className="bg-gray-900/80 rounded-xl overflow-hidden">
             {(p.imageUrl || p.image) && (
               <img
                 src={projectImageUrl(p.imageUrl || p.image)}
                 alt={p.title}
                 className="w-full h-40 object-cover"
+                onLoad={(event) => {
+                  const image = event.currentTarget;
+                  const portrait = image.naturalHeight > image.naturalWidth;
+                  image.classList.toggle("object-contain", portrait);
+                  image.classList.toggle("object-cover", !portrait);
+                  image.parentElement?.classList.toggle("bg-gray-950", portrait);
+                }}
               />
             )}
             <div className="p-4">
@@ -308,19 +368,23 @@ export default function ProjectsPage() {
         ))}
       </div>
 
+      <Pagination page={projectsPage} pageCount={pageCount} onChange={setProjectsPage} />
+
       {/* Tabela */}
-      <div className="bg-gray-900/80 rounded-xl p-6 overflow-x-auto">
-        <table className="w-full text-gray-300">
+      <div className="rounded-xl bg-gray-900/80 p-3 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-white">Projetos cadastrados</h3>
+        <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[640px] text-gray-300">
           <thead>
             <tr className="border-b border-gray-700">
-              <th className="p-3">Título</th>
+              <th className="p-3">TÃ­tulo</th>
               <th className="p-3">Categoria</th>
               <th className="p-3">Status</th>
-              <th className="p-3">Ações</th>
+              <th className="p-3">AÃ§Ãµes</th>
             </tr>
           </thead>
           <tbody>
-            {projects.map(p => (
+            {currentProjects.map(p => (
               <tr key={p.id} className="hover:bg-gray-800">
                 <td className="p-3">{p.title}</td>
                 <td className="p-3">{p.category}</td>
@@ -346,11 +410,28 @@ export default function ProjectsPage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="space-y-3 md:hidden">
+          {currentProjects.map((p) => (
+            <article key={p.id} className="rounded-lg border border-white/10 bg-gray-950/70 p-4 text-sm">
+              <h3 className="break-words font-semibold text-white">{p.title}</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-violet-500/10 px-2.5 py-1 text-violet-300">{p.category}</span>
+                <span className="rounded-full bg-gray-800 px-2.5 py-1 text-gray-300">{p.status}</span>
+              </div>
+              <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+                <button type="button" onClick={() => openForm(p)} aria-label={`Editar ${p.title}`} className="rounded-lg bg-gray-800 p-2.5 text-violet-300"><FaEdit /></button>
+                <button type="button" onClick={() => deleteProject(p.id)} aria-label={`Excluir ${p.title}`} className="rounded-lg bg-red-800/70 p-2.5 text-red-200"><FaTrash /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-4"><Pagination page={projectsPage} pageCount={pageCount} onChange={setProjectsPage} /></div>
       </div>
 
       {/* Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <form
             onSubmit={handleSubmit}
             className="bg-gray-900 p-6 rounded-xl w-full max-w-lg space-y-4"
@@ -358,7 +439,7 @@ export default function ProjectsPage() {
             <input
               value={formData.title}
               onChange={e => setFormData({ ...formData, title: e.target.value })}
-              placeholder="Título"
+              placeholder="TÃ­tulo"
               required
               className="w-full p-3 bg-gray-800 text-white rounded"
             />
@@ -366,7 +447,7 @@ export default function ProjectsPage() {
             <textarea
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Descrição (opcional)"
+              placeholder="DescriÃ§Ã£o (opcional)"
               className="w-full p-3 bg-gray-800 text-white rounded"
             />
 
@@ -382,25 +463,51 @@ export default function ProjectsPage() {
             >
               <option value="Planejado">Planejado</option>
               <option value="Em progresso">Em progresso</option>
-              <option value="Concluído">Concluído</option>
+              <option value="ConcluÃ­do">ConcluÃ­do</option>
             </select>
+
+            <div className="space-y-2 rounded-lg border border-white/10 bg-gray-800/50 p-3">
+              <label className="flex items-center gap-3 text-sm text-gray-200">
+                <input type="checkbox" checked={formData.showLiveSite} onChange={(event) => setFormData((current) => ({ ...current, showLiveSite: event.target.checked }))} />
+                Mostrar a opção “Site ao vivo” no portfólio
+              </label>
+              {formData.showLiveSite && (
+                <input type="url" value={formData.liveUrl} onChange={(event) => setFormData((current) => ({ ...current, liveUrl: event.target.value }))} placeholder="https://exemplo.com" required className="w-full rounded bg-gray-800 p-3 text-white" />
+              )}
+            </div>
 
             <label className="flex items-center gap-3 text-sm text-gray-200">
               <input type="checkbox" checked={formData.featured} disabled={!formData.featured && projects.filter((project) => project.featured).length >= 4} onChange={(event) => setFormData({ ...formData, featured: event.target.checked })} />
-              Destacar na página inicial ({projects.filter((project) => project.featured).length}/4 selecionados)
+              Destacar na pÃ¡gina inicial ({projects.filter((project) => project.featured).length}/4 selecionados)
             </label>
-            {formData.featured && <label className="block text-sm text-gray-300">Ordem na página inicial
+            {formData.featured && <label className="block text-sm text-gray-300">Ordem na pÃ¡gina inicial
               <select value={formData.featuredOrder} onChange={(event) => setFormData({ ...formData, featuredOrder: event.target.value })} className="mt-2 w-full rounded bg-gray-800 p-3 text-white">
-                {[0, 1, 2, 3].map((order) => <option key={order} value={String(order)}>Posição {order + 1}</option>)}
+                {[0, 1, 2, 3].map((order) => <option key={order} value={String(order)}>PosiÃ§Ã£o {order + 1}</option>)}
               </select>
             </label>}
 
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
               onChange={handleImageChange}
-              className="text-white"
+              className="w-full text-sm text-white file:mr-3 file:rounded-lg file:border-0 file:bg-gray-700 file:px-3 file:py-2 file:text-white"
             />
+            <p className="text-xs text-gray-400">Selecione atÃ© 10 imagens. Marque uma como capa do cartÃ£o.</p>
+            {formData.images.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {formData.images.map((image, index) => (
+                  <div key={`${image.url}-${index}`} className={`relative overflow-hidden rounded-lg border ${formData.coverImageIndex === index ? "border-violet-400 ring-2 ring-violet-400/40" : "border-white/10"}`}>
+                    <img src={image.url} alt={`PrÃ©-visualizaÃ§Ã£o ${index + 1}`} className="h-24 w-full bg-gray-950 object-contain" />
+                    <label className="flex min-h-9 cursor-pointer items-center gap-2 bg-gray-800 px-2 py-2 text-[11px] text-gray-200">
+                      <input type="radio" name="project-cover" checked={formData.coverImageIndex === index} onChange={() => setFormData((current) => ({ ...current, coverImageIndex: index }))} />
+                      Capa do cartÃ£o
+                    </label>
+                    <button type="button" onClick={() => { if (!image.existing) URL.revokeObjectURL(image.url); setFormData((current) => { const images = current.images.filter((_, imageIndex) => imageIndex !== index); return { ...current, images, coverImageIndex: images.length ? Math.min(current.coverImageIndex > index ? current.coverImageIndex - 1 : current.coverImageIndex, images.length - 1) : 0 }; }); }} aria-label={`Eliminar imagem ${index + 1}`} title="Eliminar imagem" className="absolute right-1 top-1 rounded-full bg-red-700/90 p-1.5 text-white shadow hover:bg-red-600"><FaTrash size={11} /></button>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="flex justify-end gap-3">
               <button type="button" onClick={closeForm}>Cancelar</button>

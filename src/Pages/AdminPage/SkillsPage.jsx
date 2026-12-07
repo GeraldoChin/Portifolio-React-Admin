@@ -95,7 +95,7 @@ export default function SkillsPage() {
   };
 
   return (
-    <div className="space-y-10 p-6 bg-gray-950 min-h-screen">
+    <div className="space-y-8 bg-gray-950 p-4 sm:space-y-10 sm:p-6">
 
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -139,7 +139,7 @@ export default function SkillsPage() {
 
       {/* Modal de formulário */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:items-center sm:p-6">
           <div className="bg-gray-900 rounded-2xl p-8 w-full max-w-md shadow-lg animate-fadeIn">
             <h3 className="text-2xl text-white font-semibold mb-6">{editingId ? "Editar Skill" : "Adicionar Nova Skill"}</h3>
             <form className="space-y-5" onSubmit={handleSubmit}>

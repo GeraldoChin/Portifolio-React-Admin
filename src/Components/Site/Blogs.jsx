@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
+import { translateContent } from "../../lib/contentTranslations";
 
 /* ------------------------------------------------------------------ */
 /*  DADOS DOS ARTIGOS                                                  */
@@ -215,6 +217,7 @@ function Cover({ blog, className = "" }) {
 /*  CARTÃO ANIMADO (fora do componente principal para não remontar)    */
 /* ------------------------------------------------------------------ */
 function AnimatedCard({ index, onOpen, blog }) {
+  const { t, language } = useLanguage();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
 
@@ -229,7 +232,7 @@ function AnimatedCard({ index, onOpen, blog }) {
       <button
         type="button"
         onClick={() => onOpen(blog)}
-        aria-label={`Ler artigo: ${blog.title}`}
+        aria-label={`${t("blogs.read")}: ${blog.title}`}
         className="group h-full w-full text-left bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-[#8b5cf6]/50 hover:shadow-[0_10px_40px_-10px_rgba(139,92,246,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] flex flex-col"
       >
         <div className="overflow-hidden">
@@ -241,21 +244,21 @@ function AnimatedCard({ index, onOpen, blog }) {
 
         <div className="p-6 flex flex-col flex-1">
           <div className="flex items-center justify-between text-sm mb-3">
-            <span className="text-[#a78bfa] font-medium">{blog.category}</span>
-            <span className="text-purple-300/70">{blog.readTime} min de leitura</span>
+            <span className="text-[#a78bfa] font-medium">{translateContent(language, blog.category)}</span>
+            <span className="text-purple-300/70">{blog.readTime} {t("blogs.minutes")}</span>
           </div>
 
           <h3 className="text-white text-lg font-semibold mb-2 leading-snug">
-            {blog.title}
+            {translateContent(language, blog.title)}
           </h3>
           <p className="text-gray-400 text-sm leading-relaxed mb-5">
-            {blog.excerpt}
+            {translateContent(language, blog.excerpt)}
           </p>
 
           <div className="mt-auto flex items-center justify-between text-sm">
             <span className="text-[#a78bfa]">{formatDate(blog.date)}</span>
             <span className="text-white font-medium group-hover:text-[#a78bfa] transition-colors">
-              Ler artigo
+              {t("blogs.read")}
             </span>
           </div>
         </div>
@@ -268,6 +271,7 @@ function AnimatedCard({ index, onOpen, blog }) {
 /*  MODAL DE LEITURA                                                   */
 /* ------------------------------------------------------------------ */
 function ArticleModal({ blog, onClose }) {
+  const { t, language } = useLanguage();
   const scrollRef = useRef(null);
   const closeRef = useRef(null);
   const [progress, setProgress] = useState(0);
@@ -339,7 +343,7 @@ function ArticleModal({ blog, onClose }) {
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Fechar artigo"
+          aria-label={t("blogs.close")}
           className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 backdrop-blur border border-white/15 text-white flex items-center justify-center transition hover:bg-[#8b5cf6] hover:border-[#8b5cf6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
         >
           <svg
@@ -366,16 +370,16 @@ function ArticleModal({ blog, onClose }) {
           <div className="px-6 sm:px-12 pb-12 pt-8">
             <div className="flex flex-wrap items-center gap-3 text-sm mb-4">
               <span className="px-3 py-1 rounded-full bg-[#8b5cf6]/15 border border-[#8b5cf6]/30 text-[#c4b5fd]">
-                {blog.category}
+                {translateContent(language, blog.category)}
               </span>
-              <span className="text-gray-400">{blog.readTime} min de leitura</span>
+              <span className="text-gray-400">{blog.readTime} {t("blogs.minutes")}</span>
             </div>
 
             <h2
               id="article-title"
               className="text-2xl sm:text-4xl font-bold text-white leading-tight mb-6"
             >
-              {blog.title}
+              {translateContent(language, blog.title)}
             </h2>
 
             {/* Autor */}
@@ -398,7 +402,7 @@ function ArticleModal({ blog, onClose }) {
                       key={i}
                       className="text-xl font-semibold text-white mt-10 mb-3"
                     >
-                      {block.text}
+      {translateContent(language, block.text)}
                     </h3>
                   );
                 }
@@ -411,7 +415,7 @@ function ArticleModal({ blog, onClose }) {
                           className="flex gap-3 text-gray-300 leading-relaxed text-[17px]"
                         >
                           <span className="mt-[11px] w-1.5 h-1.5 rounded-full bg-[#8b5cf6] shrink-0" />
-                          <span>{item}</span>
+                          <span>{translateContent(language, item)}</span>
                         </li>
                       ))}
                     </ul>
@@ -423,7 +427,7 @@ function ArticleModal({ blog, onClose }) {
                       key={i}
                       className="my-8 pl-6 border-l-4 border-[#8b5cf6] text-xl text-[#ddd6fe] italic leading-relaxed"
                     >
-                      {block.text}
+                      {translateContent(language, block.text)}
                     </blockquote>
                   );
                 }
@@ -432,7 +436,7 @@ function ArticleModal({ blog, onClose }) {
                     key={i}
                     className="text-gray-300 leading-8 text-[17px] mb-5"
                   >
-                    {block.text}
+                    {translateContent(language, block.text)}
                   </p>
                 );
               })}
@@ -441,7 +445,7 @@ function ArticleModal({ blog, onClose }) {
             {/* Rodapé */}
             <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-gray-400 text-sm text-center sm:text-left">
-                Gostou do artigo? Vamos conversar sobre o seu projecto.
+                {t("nav.contact")}
               </p>
               <div className="flex gap-3">
                 <button
@@ -449,14 +453,14 @@ function ArticleModal({ blog, onClose }) {
                   onClick={onClose}
                   className="px-5 py-2.5 rounded-full border border-white/15 text-white text-sm transition hover:bg-white/10"
                 >
-                  Fechar
+                  {t("blogs.close")}
                 </button>
                 <a
                   href="#contact"
                   onClick={onClose}
                   className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] text-white text-sm font-medium transition hover:opacity-90"
                 >
-                  Contactar
+                  {t("nav.contact")}
                 </a>
               </div>
             </div>
@@ -471,6 +475,7 @@ function ArticleModal({ blog, onClose }) {
 /*  SECÇÃO PRINCIPAL                                                   */
 /* ------------------------------------------------------------------ */
 export default function Blogs() {
+  const { t, language } = useLanguage();
   const [selected, setSelected] = useState(null);
   const [blogItems, setBlogItems] = useState(blogs);
 
@@ -493,12 +498,9 @@ export default function Blogs() {
         {/* Título */}
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-            Artigos Recentes
+            {t("blogs.title")}
           </h2>
-          <p className="text-purple-300 max-w-2xl mx-auto">
-            Partilho conhecimentos, experiências e conteúdos sobre
-            desenvolvimento web, tecnologia e inovação digital.
-          </p>
+          <p className="text-purple-300 max-w-2xl mx-auto">{t("blogs.intro")}</p>
         </div>
 
         {/* Grid de blogs */}

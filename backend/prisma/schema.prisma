@@ -16,6 +16,7 @@ model Project {
   imageUrl    String?
   imagePublicId String?
   gallery     String[] @default([])
+  galleryPublicIds String[] @default([])
   techs       String[] @default([])
   liveUrl     String?
   githubUrl   String?

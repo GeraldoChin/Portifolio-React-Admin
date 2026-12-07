@@ -2,8 +2,10 @@ import { useRef, useEffect, useState } from "react";
 import { FaStar, FaQuoteLeft } from "react-icons/fa";
 import { motion, useInView } from "framer-motion";
 import { API_BASE_URL } from "../../lib/api";
+import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Testimonials() {
+  const { t } = useLanguage();
   // 🔹 Depoimentos estáticos
   const [testimonials, setTestimonials] = useState([
     {
@@ -64,12 +66,8 @@ export default function Testimonials() {
       <div className="max-w-6xl mx-auto px-6">
         {/* Título */}
      <div className="text-center mb-16">
-  <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-    Histórias dos Meus Clientes
-  </h2>
-  <p className="text-purple-300 max-w-2xl mx-auto">
-    Ajudando pessoas e empresas a iniciarem uma nova jornada digital através das minhas soluções.
-  </p>
+  <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">{t("testimonials.title")}</h2>
+  <p className="text-purple-300 max-w-2xl mx-auto">{t("testimonials.intro")}</p>
 </div>
 
         {/* Cards */}

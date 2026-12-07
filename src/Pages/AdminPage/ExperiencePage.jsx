@@ -123,9 +123,10 @@ export default function ExperiencePage() {
       </div>
 
       {/* Tabela detalhada */}
-      <div className="bg-gray-900/80 border border-[#a78bfa]/20 rounded-xl p-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold text-white mb-4">Tabela de Experiências</h3>
-        <table className="w-full text-left text-gray-300">
+      <div className="rounded-xl border border-[#a78bfa]/20 bg-gray-900/80 p-3 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-white">Experiências cadastradas</h3>
+        <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[600px] text-left text-gray-300">
           <thead>
             <tr className="border-b border-[#a78bfa]/20">
               <th className="p-3">Cargo</th>
@@ -148,11 +149,25 @@ export default function ExperiencePage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="space-y-3 md:hidden">
+          {experiences.map((e) => (
+            <article key={e.id} className="rounded-lg border border-white/10 bg-gray-950/70 p-4 text-sm">
+              <h4 className="break-words font-semibold text-white">{e.title}</h4>
+              <p className="mt-1 break-words text-violet-300">{e.company}</p>
+              <p className="mt-2 text-gray-400">{e.period}</p>
+              <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+                <button onClick={() => openForm(e)} aria-label={`Editar ${e.title}`} className="rounded-lg bg-gray-800 p-2.5 text-violet-300"><FaEdit /></button>
+                <button onClick={() => deleteExperience(e.id)} aria-label={`Excluir ${e.title}`} className="rounded-lg bg-red-800/70 p-2.5 text-red-200"><FaTrash /></button>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <div className="bg-gray-900 rounded-xl p-6 w-full max-w-lg">
             <h3 className="text-white font-semibold text-lg mb-4">{formData.id ? "Editar Experiência" : "Nova Experiência"}</h3>
             <form className="space-y-4" onSubmit={handleSubmit}>

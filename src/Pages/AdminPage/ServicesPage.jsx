@@ -180,9 +180,10 @@ export default function ServicesPage() {
       </div>
 
       {/* Tabela detalhada */}
-      <div className="bg-gray-900/80 border border-[#a78bfa]/20 rounded-xl p-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold text-white mb-4">Tabela de Serviços</h3>
-        <table className="w-full text-left text-gray-300">
+      <div className="rounded-xl border border-[#a78bfa]/20 bg-gray-900/80 p-3 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-white">Serviços cadastrados</h3>
+        <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[600px] text-left text-gray-300">
           <thead>
             <tr className="border-b border-[#a78bfa]/20">
               <th className="p-3">Ícone</th>
@@ -207,11 +208,30 @@ export default function ServicesPage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="space-y-3 md:hidden">
+          {filteredServices.map((s) => (
+            <article key={s.id} className="min-w-0 rounded-lg border border-white/10 bg-gray-950/70 p-4 text-sm text-gray-300">
+              <div className="mb-3 flex items-start gap-3">
+                <span className="rounded-lg bg-violet-500/10 p-2 text-lg text-violet-300">{iconMap[s.icon] || <FaCogs />}</span>
+                <div className="min-w-0 flex-1">
+                  <h4 className="break-words font-semibold text-white">{s.name}</h4>
+                  <p className="mt-1 text-xs text-violet-300">{s.category}</p>
+                </div>
+              </div>
+              <p className="break-words leading-relaxed text-gray-400">{s.description}</p>
+              <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+                <button onClick={() => openForm(s)} aria-label={`Editar ${s.name}`} className="rounded-lg bg-gray-800 p-2.5 text-violet-300"><FaEdit /></button>
+                <button onClick={() => deleteService(s.id)} aria-label={`Excluir ${s.name}`} className="rounded-lg bg-red-800/70 p-2.5 text-red-200"><FaTrash /></button>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* Modal formulário */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <div className="bg-gray-900 rounded-xl p-6 w-full max-w-lg">
             <h3 className="text-white font-semibold text-lg mb-4">{formData.id ? "Editar Serviço" : "Novo Serviço"}</h3>
             <form className="space-y-4" onSubmit={handleSubmit}>

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { useLanguage } from "../../lib/LanguageContext";
 
 const stats = [
   { value: 4, suffix: "+", label: "Anos estudando" },
@@ -9,6 +10,7 @@ const stats = [
 ];
 
 export default function Stats() {
+  const { t } = useLanguage();
   const [counts, setCounts] = useState(stats.map(() => 0));
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
@@ -53,7 +55,7 @@ export default function Stats() {
                 {stat.suffix}
               </h3>
               <p className="text-purple-300 text-sm md:text-base">
-                {stat.label}
+                {t(["stats.years", "stats.projects", "stats.tech", "stats.dedication"][index])}
               </p>
             </motion.div>
           ))}

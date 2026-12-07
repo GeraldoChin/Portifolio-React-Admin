@@ -5,12 +5,14 @@ import About from "./Components/Site/About";
 import Resume from "./Components/Site/Resume";
 import HireMe from "./Components/Site/Hireme";
 import ProjectsCatalog from "./Pages/ProjectsCatalog";
+import { LanguageProvider } from "./lib/LanguageContext";
 
 
 function App() {
   return (
     <Router>
-      <Routes>
+      <LanguageProvider>
+        <Routes>
         {/* Site público */}
         <Route path="/" element={<Site />} />
         <Route path="/projects" element={<ProjectsCatalog />} />
@@ -21,7 +23,8 @@ function App() {
          <Route path="/about" element={<About />} />
          <Route path="/resume" element={<Resume/>}></Route>
          <Route path="/hireme" element={<HireMe/>}></Route>
-      </Routes>
+        </Routes>
+      </LanguageProvider>
     </Router>
   );
 }

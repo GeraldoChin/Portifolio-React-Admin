@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { FaPlus, FaQuoteLeft, FaTrash, FaStar } from "react-icons/fa";
+import { FaEdit, FaPlus, FaQuoteLeft, FaTrash, FaStar } from "react-icons/fa";
 import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function TestimonialsPage() {
   const [testimonials, setTestimonials] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const [editingTestimonial, setEditingTestimonial] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [search, setSearch] = useState("");
   const [formData, setFormData] = useState({
     name: "",
@@ -45,16 +47,21 @@ export default function TestimonialsPage() {
       form.append("rating", formData.rating);
       if (formData.avatar) form.append("avatar", formData.avatar);
 
-      const res = await adminFetch(API_URL, {
-        method: "POST",
+      const res = await adminFetch(editingTestimonial ? `${API_URL}/${editingTestimonial.id}` : API_URL, {
+        method: editingTestimonial ? "PATCH" : "POST",
         body: form,
       });
 
       if (!res.ok) throw new Error("Erro ao criar testimonial");
       const newTestimonial = await res.json();
 
-      setTestimonials([newTestimonial, ...testimonials]);
+      setTestimonials(editingTestimonial
+        ? testimonials.map((item) => item.id === editingTestimonial.id ? newTestimonial : item)
+        : [newTestimonial, ...testimonials]);
       setFormData({ name: "", company: "", role: "", text: "", avatar: null, rating: 5 });
+      if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview);
+      setAvatarPreview("");
+      setEditingTestimonial(null);
       setShowForm(false);
     } catch (err) {
       console.error(err);
@@ -63,6 +70,8 @@ export default function TestimonialsPage() {
 
   // 🔹 Deletar testimonial
   const deleteTestimonial = async (id) => {
+    const testimonial = testimonials.find((item) => item.id === id);
+    if (!window.confirm(`Tem a certeza de que deseja excluir o depoimento de "${testimonial?.name || ""}"? Esta ação não pode ser desfeita.`)) return;
     try {
       const res = await adminFetch(`${API_URL}/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Erro ao deletar testimonial");
@@ -70,6 +79,20 @@ export default function TestimonialsPage() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const editTestimonial = (testimonial) => {
+    setEditingTestimonial(testimonial);
+    setFormData({
+      name: testimonial.name || "",
+      company: testimonial.company || "",
+      role: testimonial.role || "",
+      text: testimonial.text || "",
+      avatar: null,
+      rating: testimonial.rating || 5,
+    });
+    setAvatarPreview(testimonial.avatarUrl || testimonial.avatar || "");
+    setShowForm(true);
   };
 
   // 🔹 Filtrar testimonials
@@ -94,7 +117,7 @@ export default function TestimonialsPage() {
             className="bg-gray-800 text-white p-2 rounded-lg border border-gray-700"
           />
           <button
-            onClick={() => setShowForm(true)}
+            onClick={() => { setEditingTestimonial(null); setFormData({ name: "", company: "", role: "", text: "", avatar: null, rating: 5 }); setAvatarPreview(""); setShowForm(true); }}
             className="flex items-center gap-2 px-5 py-2 bg-[#a78bfa]/20 text-[#a78bfa] rounded-lg hover:bg-[#a78bfa]/30 transition"
           >
             <FaPlus /> Novo
@@ -136,8 +159,16 @@ export default function TestimonialsPage() {
             </p>
 
             <button
+              onClick={() => editTestimonial(t)}
+              className="absolute bottom-4 left-6 inline-flex items-center gap-2 text-violet-300 hover:text-violet-200 transition"
+              aria-label={`Editar depoimento de ${t.name}`}
+            >
+              <FaEdit /> Editar
+            </button>
+            <button
               onClick={() => deleteTestimonial(t.id)}
               className="absolute bottom-4 right-4 text-red-400 hover:text-red-500 transition"
+              aria-label={`Excluir depoimento de ${t.name}`}
             >
               <FaTrash />
             </button>
@@ -147,9 +178,9 @@ export default function TestimonialsPage() {
 
       {/* Modal de formulário */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <div className="bg-gray-900 rounded-xl p-6 w-full max-w-lg">
-            <h3 className="text-white font-semibold text-lg mb-4">Novo Depoimento</h3>
+            <h3 className="text-white font-semibold text-lg mb-4">{editingTestimonial ? "Editar Depoimento" : "Novo Depoimento"}</h3>
             <form className="space-y-4" onSubmit={handleSubmit}>
 
               <input
@@ -183,9 +214,11 @@ export default function TestimonialsPage() {
               />
               <input
                 type="file"
-                onChange={(e) => setFormData({ ...formData, avatar: e.target.files[0] })}
+                accept="image/*"
+                onChange={(e) => { const file = e.target.files?.[0] || null; if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview); setFormData({ ...formData, avatar: file }); setAvatarPreview(file ? URL.createObjectURL(file) : editingTestimonial?.avatarUrl || editingTestimonial?.avatar || ""); }}
                 className="text-gray-400"
               />
+              {avatarPreview && <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-gray-950 p-3"><img src={avatarPreview} alt="Pré-visualização do avatar" className="h-20 w-20 rounded-full border-2 border-violet-400 object-cover" /><span className="text-xs text-gray-400">Pré-visualização da foto</span></div>}
 
               <div className="flex gap-2 items-center">
                 <span className="text-gray-400">Avaliação:</span>
@@ -199,11 +232,11 @@ export default function TestimonialsPage() {
               </div>
 
               <div className="flex justify-end gap-3 mt-4">
-                <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">
+                <button type="button" onClick={() => { if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview); setAvatarPreview(""); setShowForm(false); setEditingTestimonial(null); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">
                   Cancelar
                 </button>
                 <button type="submit" className="px-4 py-2 bg-[#a78bfa] hover:bg-[#8f6df2] rounded-lg text-white">
-                  Salvar
+                  {editingTestimonial ? "Guardar alterações" : "Salvar"}
                 </button>
               </div>
 

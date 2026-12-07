@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { FaPlus, FaTrash } from "react-icons/fa";
+import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { API_BASE_URL, adminFetch } from "../../lib/api";
 
 export default function BlogsPage() {
   const [blogs, setBlogs] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const [editingBlog, setEditingBlog] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -55,17 +57,27 @@ export default function BlogsPage() {
       data.append("title", formData.title);
       data.append("author", formData.author);
       data.append("excerpt", formData.excerpt);
-      data.append("content", formData.content);
+      const originalContent = Array.isArray(editingBlog?.content) ? editingBlog.content : null;
+      const originalText = originalContent
+        ?.map((block) => block.text || (block.items || []).join("\n"))
+        .filter(Boolean)
+        .join("\n\n");
+      data.append("content", editingBlog && formData.content === originalText
+        ? JSON.stringify(originalContent)
+        : formData.content);
       if (formData.image) data.append("image", formData.image);
 
-      const res = await adminFetch(API_URL, {
-        method: "POST",
+      const res = await adminFetch(editingBlog ? `${API_URL}/${editingBlog.id}` : API_URL, {
+        method: editingBlog ? "PATCH" : "POST",
         body: data,
       });
 
       if (!res.ok) throw new Error("Erro ao criar blog");
 
       setFormData({ title: "", author: "", excerpt: "", content: "", image: null });
+      if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+      setImagePreview("");
+      setEditingBlog(null);
       setShowForm(false);
 
       fetchBlogs(); // atualizar lista
@@ -76,6 +88,8 @@ export default function BlogsPage() {
 
   // ===== DELETE BLOG =====
   const deleteBlog = async (id) => {
+    const blog = blogs.find((item) => item.id === id);
+    if (!window.confirm(`Tem a certeza de que deseja excluir o blog "${blog?.title || ""}"? Esta ação não pode ser desfeita.`)) return;
     try {
       const res = await adminFetch(`${API_URL}/${id}`, {
         method: "DELETE",
@@ -88,13 +102,27 @@ export default function BlogsPage() {
     }
   };
 
+  const editBlog = (blog) => {
+    const blocks = Array.isArray(blog.content) ? blog.content : [];
+    setEditingBlog(blog);
+    setFormData({
+      title: blog.title || "",
+      author: blog.author || "",
+      excerpt: blog.excerpt || "",
+      content: blocks.map((block) => block.text || (block.items || []).join("\n")).filter(Boolean).join("\n\n"),
+      image: null,
+    });
+    setImagePreview(blog.imageUrl || blog.image || "");
+    setShowForm(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-white">Gerenciar Blogs</h2>
 
         <button
-          onClick={() => setShowForm(true)}
+          onClick={() => { setEditingBlog(null); setFormData({ title: "", author: "", excerpt: "", content: "", image: null }); setImagePreview(""); setShowForm(true); }}
           className="flex items-center gap-2 px-5 py-2 bg-[#a78bfa]/20 text-[#a78bfa] rounded-lg"
         >
           <FaPlus /> Novo Blog
@@ -103,10 +131,10 @@ export default function BlogsPage() {
 
       {/* MODAL */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6">
           <form
             onSubmit={handleSubmit}
-            className="bg-gray-900 p-6 rounded-xl w-full max-w-lg space-y-4"
+            className="my-auto w-full max-w-lg space-y-4 rounded-xl bg-gray-900 p-4 sm:p-6"
           >
             <input
               placeholder="Título"
@@ -146,13 +174,18 @@ export default function BlogsPage() {
             <input
               type="file"
               className="text-white"
-              onChange={(e) =>
-                setFormData({ ...formData, image: e.target.files[0] })
-              }
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+                setFormData({ ...formData, image: file });
+                setImagePreview(file ? URL.createObjectURL(file) : editingBlog?.imageUrl || editingBlog?.image || "");
+              }}
             />
+            {imagePreview && <div className="rounded-lg border border-white/10 bg-gray-950 p-2"><p className="mb-2 text-xs text-gray-400">Pré-visualização da imagem</p><img src={imagePreview} alt="Pré-visualização do artigo" className="max-h-56 w-full rounded object-contain" /></div>}
 
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setShowForm(false)}>
+              <button type="button" onClick={() => { if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview); setImagePreview(""); setShowForm(false); setEditingBlog(null); }}>
                 Cancelar
               </button>
 
@@ -160,7 +193,7 @@ export default function BlogsPage() {
                 type="submit"
                 className="bg-[#a78bfa] px-4 py-2 rounded"
               >
-                Salvar
+                {editingBlog ? "Guardar alterações" : "Salvar"}
               </button>
             </div>
           </form>
@@ -188,10 +221,18 @@ export default function BlogsPage() {
               <p className="text-gray-500 text-xs">{formatDate(blog.date)}</p>
 
               <button
-                onClick={() => deleteBlog(blog.id)}
-                className="mt-3 text-red-400"
+                onClick={() => editBlog(blog)}
+                className="mt-3 mr-4 inline-flex items-center gap-2 text-violet-300"
+                aria-label={`Editar ${blog.title}`}
               >
-                <FaTrash />
+                <FaEdit /> Editar
+              </button>
+              <button
+                onClick={() => deleteBlog(blog.id)}
+                className="mt-3 inline-flex items-center gap-2 text-red-400"
+                aria-label={`Excluir ${blog.title}`}
+              >
+                <FaTrash /> Excluir
               </button>
             </div>
           </div>

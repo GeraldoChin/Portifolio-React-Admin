@@ -130,7 +130,17 @@ export class ContentStoreService {
     if (name === 'blogs' && data.content === undefined && creating) data.content = [];
     if (name === 'blogs' && typeof data.content === 'string') {
       const text = data.content.trim();
-      data.content = text ? text.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph: string) => ({ type: 'p', text: paragraph.trim() })) : [];
+      if (text.startsWith('[')) {
+        try {
+          const blocks = JSON.parse(text);
+          if (Array.isArray(blocks)) data.content = blocks;
+        } catch {
+          // Treat invalid JSON as regular paragraph text below.
+        }
+      }
+      if (typeof data.content === 'string') {
+        data.content = text ? text.split(/\r?\n\s*\r?\n/).filter(Boolean).map((paragraph: string) => ({ type: 'p', text: paragraph.trim() })) : [];
+      }
     }
     if (name === 'skills' && data.percent !== undefined && (!Number.isInteger(data.percent) || data.percent < 0 || data.percent > 100)) throw new BadRequestException('A percentagem deve ser um inteiro entre 0 e 100.');
     if (name === 'testimonials' && data.rating !== undefined && (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5)) throw new BadRequestException('A classificação deve ser um inteiro entre 1 e 5.');

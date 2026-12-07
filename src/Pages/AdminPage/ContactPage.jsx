@@ -125,8 +125,10 @@ export default function ContactsPage() {
       </div>
 
       {/* Tabela detalhada */}
-      <div className="bg-gray-900/80 rounded-xl p-6 overflow-x-auto">
-        <table className="w-full text-gray-300">
+      <div className="rounded-xl bg-gray-900/80 p-3 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-white">Mensagens recebidas</h3>
+        <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[640px] text-gray-300">
           <thead>
             <tr className="border-b border-gray-700">
               <th className="p-3">Nome</th>
@@ -161,12 +163,29 @@ export default function ContactsPage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="space-y-3 md:hidden">
+          {contacts.map((c) => (
+            <article key={c.id} className="rounded-lg border border-white/10 bg-gray-950/70 p-4 text-sm">
+              <h3 className="break-words font-semibold text-white">{c.name}</h3>
+              <p className="mt-1 break-all text-gray-400">{c.email}</p>
+              <p className="mt-3 break-words text-gray-200">{c.subject}</p>
+              <span className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs ${c.replied ? "bg-green-500/10 text-green-300" : "bg-amber-500/10 text-amber-300"}`}>
+                {c.replied ? "Respondida" : "Pendente"}
+              </span>
+              <div className="mt-4 flex justify-end gap-2 border-t border-white/10 pt-3">
+                <button onClick={() => openModal(c)} aria-label={`Responder ${c.name}`} className="rounded-lg bg-purple-700 p-2.5 text-white"><FaReply /></button>
+                <button onClick={() => deleteContact(c.id)} aria-label={`Excluir mensagem de ${c.name}`} className="rounded-lg bg-red-800/70 p-2.5 text-red-200"><FaTrash /></button>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* Modal de detalhes */}
       {selectedContact && (
         <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-6"
           onClick={closeModal}
         >
           <div

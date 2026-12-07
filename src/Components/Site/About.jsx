@@ -15,6 +15,8 @@ import {
 
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import { useLanguage } from "../../lib/LanguageContext";
+import { translateContent } from "../../lib/contentTranslations";
 
 /* ── Framer variants ── */
 const fadeUp = {
@@ -62,6 +64,7 @@ const timeline = [
 const techBadges = ["React","React Native","Node.js","TailwindCSS","MySQL","Git","REST APIs","Figma"];
 
 export default function AboutPage() {
+  const { t, language } = useLanguage();
   /* mouse-tilt para a foto */
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -78,7 +81,7 @@ export default function AboutPage() {
 
       <Navbar />
 
-      <main className="flex-1 relative z-10 px-6 py-20 mt-12">
+      <main className="relative z-10 mt-12 flex-1 px-4 py-16 sm:px-6 sm:py-20">
 
         {/* ══════════════════════════════════════
             HERO — grid-2-cols, mesma estrutura
@@ -94,29 +97,21 @@ export default function AboutPage() {
             {/* eyebrow */}
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-6">
               <div className="w-7 h-px bg-purple-500" />
-              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">
-                Fullstack Developer — Portfolio
-              </span>
+              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">{t("about.heroLabel")}</span>
             </motion.div>
 
             <motion.h1
               variants={fadeUp}
               className="text-4xl sm:text-5xl font-bold leading-tight mb-6"
-            >
-              Olá, eu sou{" "}
-              <span className="bg-gradient-to-r from-purple-400 to-violet-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(168,85,247,0.5)]">
-                Desenvolvedor<br />Fullstack
-              </span>
+            >{t("about.greeting")} {" "}
+              <span className="bg-gradient-to-r from-purple-400 to-violet-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(168,85,247,0.5)]">{t("about.role")}</span>
             </motion.h1>
 
-            <motion.p variants={fadeUp} className="text-gray-400 leading-relaxed mb-4 max-w-md">
-              Desenvolvo aplicações modernas, rápidas e escaláveis —
-              do design ao deploy, com atenção obsessiva ao detalhe.
-            </motion.p>
+            <motion.p variants={fadeUp} className="text-gray-400 leading-relaxed mb-4 max-w-md">{t("about.bio")}</motion.p>
 
             <motion.div variants={fadeUp} className="flex items-center gap-2 text-sm text-gray-500 mb-8">
               <FaMapMarkerAlt className="text-purple-500" />
-              <span>Disponível remotamente · Aberto a novos projetos</span>
+              <span>{t("about.available")}</span>
             </motion.div>
 
             {/* actions */}
@@ -127,19 +122,21 @@ export default function AboutPage() {
                 className="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 px-6 py-3 rounded-full font-semibold text-sm transition-all hover:scale-105 hover:shadow-[0_0_24px_rgba(168,85,247,0.4)] active:scale-95"
               >
                 <FaDownload size={12} />
-                Baixar CV
+                {t("about.download")}
               </a>
 
               <div className="flex gap-3">
                 {[
-                  { Icon: FaGithub,   href: "#", label: "GitHub"   },
-                  { Icon: FaLinkedin, href: "#", label: "LinkedIn"  },
-                  { Icon: FaEnvelope, href: "#", label: "Email"     },
-                ].map(({ Icon, href, label }) => (
+                  { Icon: FaGithub, href: "https://github.com/GeraldoChin", label: "GitHub", external: true },
+                  { Icon: FaLinkedin, href: "https://www.linkedin.com/in/geraldochin/", label: "LinkedIn", external: true },
+                  { Icon: FaEnvelope, href: "mailto:geeraldochin@gmail.com", label: "Email", external: false },
+                ].map(({ Icon, href, label, external }) => (
                   <motion.a
                     key={label}
                     href={href}
                     aria-label={label}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
                     whileHover={{ scale: 1.15, color: "#a78bfa" }}
                     transition={{ type: "spring", stiffness: 350 }}
                     className="p-3 rounded-full border border-purple-900 text-gray-400 text-xl hover:border-purple-500 hover:text-purple-400 transition-colors"
@@ -248,8 +245,8 @@ export default function AboutPage() {
                   <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-xl mb-5 group-hover:bg-purple-500/20 transition-colors">
                     {card.icon}
                   </div>
-                  <h3 className="text-lg font-semibold mb-3 text-white">{card.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{card.text}</p>
+                  <h3 className="text-lg font-semibold mb-3 text-white">{translateContent(language, card.title)}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{translateContent(language, card.text)}</p>
                 </div>
               </motion.div>
             ))}
@@ -270,20 +267,16 @@ export default function AboutPage() {
           >
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-2">
               <FaCode className="text-purple-500" />
-              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">Stack técnica</span>
+              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">{t("about.stack")}</span>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-white to-purple-400 bg-clip-text text-transparent">
-              Competências
-            </motion.h2>
-            <motion.p variants={fadeUp} className="text-gray-500 text-sm mb-8 leading-relaxed">
-              Ferramentas que uso no dia a dia para construir produtos sólidos, do front ao back.
-            </motion.p>
+            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-white to-purple-400 bg-clip-text text-transparent">{t("about.skills")}</motion.h2>
+            <motion.p variants={fadeUp} className="text-gray-500 text-sm mb-8 leading-relaxed">{t("about.tools")}</motion.p>
 
             <div className="flex flex-col gap-5">
               {skills.map((s, i) => (
                 <motion.div key={s.label} variants={fadeUp}>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium text-gray-300">{s.label}</span>
+                    <span className="text-sm font-medium text-gray-300">{translateContent(language, s.label)}</span>
                     <span className="text-xs text-purple-400 font-medium">{s.level}%</span>
                   </div>
                   <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
@@ -309,14 +302,10 @@ export default function AboutPage() {
           >
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-2">
               <FaBriefcase className="text-purple-500" />
-              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">Percurso</span>
+              <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">{t("about.journey")}</span>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-white to-purple-400 bg-clip-text text-transparent">
-              Experiência
-            </motion.h2>
-            <motion.p variants={fadeUp} className="text-gray-500 text-sm mb-8 leading-relaxed">
-              O caminho que me trouxe até aqui.
-            </motion.p>
+            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-white to-purple-400 bg-clip-text text-transparent">{t("experience.title")}</motion.h2>
+            <motion.p variants={fadeUp} className="text-gray-500 text-sm mb-8 leading-relaxed">{t("about.path")}</motion.p>
 
             <div className="relative flex flex-col gap-0">
               <div className="absolute left-[17px] top-2 bottom-2 w-px bg-purple-900/60" />
@@ -331,7 +320,7 @@ export default function AboutPage() {
                     {item.icon}
                   </div>
                   <span className="text-[10px] text-purple-500 uppercase tracking-widest font-medium">{item.year}</span>
-                  <h3 className="text-white font-semibold text-base mt-0.5">{item.title}</h3>
+                  <h3 className="text-white font-semibold text-base mt-0.5">{translateContent(language, item.title)}</h3>
                   <p className="text-gray-500 text-sm mt-0.5">{item.place}</p>
                 </motion.div>
               ))}
@@ -352,7 +341,7 @@ export default function AboutPage() {
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-7 h-px bg-purple-500" />
-            <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">Tecnologias</span>
+            <span className="text-purple-400 text-xs tracking-[0.2em] uppercase font-medium">{t("about.stack")}</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {techBadges.map((t, i) => (
@@ -387,24 +376,21 @@ export default function AboutPage() {
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-px bg-gradient-to-r from-transparent via-purple-500/40 to-transparent" />
 
             <div className="text-6xl text-purple-500/15 font-serif leading-none select-none mb-2">"</div>
-            <p className="relative text-lg sm:text-xl text-gray-300 italic font-light leading-relaxed max-w-2xl mx-auto">
-              O código de qualidade não é aquele que o computador consegue executar —
-              é aquele que o humano consegue entender.
-            </p>
+            <p className="relative text-lg sm:text-xl text-gray-300 italic font-light leading-relaxed max-w-2xl mx-auto">{t("about.quote")}</p>
             <div className="mt-6 flex items-center justify-center gap-3">
               <div className="w-8 h-px bg-purple-500/50" />
-              <span className="text-[10px] text-purple-500 uppercase tracking-widest">Princípio de desenvolvimento</span>
+              <span className="text-[10px] text-purple-500 uppercase tracking-widest">{t("about.principle")}</span>
               <div className="w-8 h-px bg-purple-500/50" />
             </div>
 
             {/* CTA */}
             <div className="mt-10">
-              <p className="text-gray-500 text-sm mb-4">Tens um projeto em mente?</p>
+              <p className="text-gray-500 text-sm mb-4">{t("about.question")}</p>
               <a
                 href="#contact"
                 className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 px-8 py-3 rounded-full font-semibold text-sm transition-all hover:scale-105 hover:shadow-[0_0_28px_rgba(168,85,247,0.4)]"
               >
-                Vamos conversar
+              {t("about.talk")}
               </a>
             </div>
           </div>

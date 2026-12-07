@@ -78,7 +78,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-950 text-white">
+    <div className="flex h-dvh overflow-hidden bg-gray-950 text-white">
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
@@ -87,10 +87,10 @@ export default function AdminLayout() {
         onLogout={logout}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex h-dvh min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
         <Header />
 
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6">
           <div className="mb-5 flex justify-end">
             <button type="button" onClick={logout} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-gray-300 hover:bg-white/5">Terminar sessão</button>
           </div>

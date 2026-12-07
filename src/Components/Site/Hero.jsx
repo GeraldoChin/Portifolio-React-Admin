@@ -1,7 +1,9 @@
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { FaGithub, FaLinkedin, FaEnvelope, FaDownload } from "react-icons/fa";
+import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Hero() {
+  const { t } = useLanguage();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -34,7 +36,7 @@ export default function Hero() {
             transition={{ duration: 0.8 }}
             className="text-[#a78bfa] text-lg sm:text-xl md:text-2xl mb-2"
           >
-          Ola, Chamo-me Geraldo Chin
+          {t("hero.greeting")}
           </motion.h2>
 
           <motion.h1
@@ -47,7 +49,7 @@ export default function Hero() {
               bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent
             "
           >
-            Web Developer +<br /> UX Designer
+            {t("hero.developer")}<br /> {t("hero.designer")}
           </motion.h1>
 
           <motion.p
@@ -59,10 +61,7 @@ export default function Hero() {
               max-w-full mx-auto md:mx-0
             "
           >
-            Sou desenvolvedor Full Stack e ajudo empresas e empreendedores a criar
-  websites, aplicações móveis e sistemas personalizados. Utilizo
-  tecnologias modernas para desenvolver soluções seguras, rápidas e
-  escaláveis, transformando desafios em resultados concretos.
+            {t("hero.description")}
           </motion.p>
 
           <motion.div
@@ -83,14 +82,22 @@ export default function Hero() {
               "
             >
               <FaDownload />
-              Download CV
+              {t("hero.download")}
             </motion.a>
 
             <div className="flex gap-2 sm:gap-3 justify-center md:justify-start">
-              {[FaGithub, FaLinkedin, FaEnvelope].map((Icon, i) => (
+              {[
+                { Icon: FaGithub, href: "https://github.com/GeraldoChin", label: "GitHub", external: true },
+                { Icon: FaLinkedin, href: "https://www.linkedin.com/in/geraldochin/", label: "LinkedIn", external: true },
+                { Icon: FaEnvelope, href: "mailto:geeraldochin@gmail.com", label: "Email", external: false },
+              ].map(({ Icon, href, label, external }) => (
                 <motion.a
-                  key={i}
-                  href="#"
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  title={label}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
                   whileHover={{ scale: 1.2, color: "#a78bfa" }}
                   transition={{ type: "spring", stiffness: 300 }}
                   className="
@@ -151,7 +158,7 @@ export default function Hero() {
               className="absolute -bottom-2 -right-2 flex items-center gap-2 bg-gray-900 border border-purple-800 rounded-full px-3 py-1.5 text-xs font-medium text-purple-300 shadow-lg"
             >
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              Disponível
+              {t("hero.available")}
             </motion.div>
           </div>
         </motion.div>

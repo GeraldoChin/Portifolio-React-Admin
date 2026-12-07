@@ -138,7 +138,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Sidebar Mobile */}
       <aside
         className={`
-          fixed top-0 left-0 h-screen z-50 w-64
+          fixed top-0 left-0 z-50 h-dvh w-64
           lg:hidden
           transition-transform duration-300
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
@@ -155,7 +155,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Sidebar Desktop */}
       <aside
         className={`
-          hidden lg:block flex-shrink-0 h-screen sticky top-0
+          sticky top-0 hidden h-dvh flex-shrink-0 lg:block
           transition-all duration-300
           ${collapsed ? "w-[72px]" : "w-64"}
         `}

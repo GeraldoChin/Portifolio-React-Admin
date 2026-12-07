@@ -6,7 +6,8 @@ import {
   SiNextdotjs, SiTypescript, SiMysql, SiFigma,
   SiWordpress, SiJavascript, SiPhp, SiShopify,
 } from "react-icons/si";
-import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { useLanguage } from "../../lib/LanguageContext";
 
 const TECH_MAP = {
   React:       { icon: SiReact,       color: "#61DAFB", label: "React"       },
@@ -291,7 +292,7 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
-function ProjectCard({ project, index, onOpen }) {
+function ProjectCard({ project, index, onOpen, className = "" }) {
   const cardRef = useRef(null);
   const inView  = useInView(cardRef, { once: true, margin: "-80px" });
 
@@ -308,14 +309,21 @@ function ProjectCard({ project, index, onOpen }) {
       role="button"
       tabIndex={0}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen(project)}
-      className="group bg-gray-900/50 border border-white/5 rounded-xl overflow-hidden cursor-pointer hover:border-[#a78bfa]/25 transition-colors duration-300"
+      className={`group bg-gray-900/50 border border-white/5 rounded-xl overflow-hidden cursor-pointer hover:border-[#a78bfa]/25 transition-colors duration-300 ${className}`}
     >
       {/* Imagem */}
-      <div className="w-full h-52 sm:h-60 overflow-hidden">
+      <div className="w-full h-52 sm:h-60 overflow-hidden bg-gray-950">
         <img
           src={imageSrc}
           alt={project.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            const portrait = image.naturalHeight > image.naturalWidth;
+            image.classList.toggle("object-contain", portrait);
+            image.classList.toggle("object-cover", !portrait);
+            image.classList.toggle("group-hover:scale-105", !portrait);
+          }}
         />
       </div>
 
@@ -352,7 +360,36 @@ function ProjectCard({ project, index, onOpen }) {
   );
 }
 
+function CategoryCarousel({ category, items, onOpen }) {
+  const railRef = useRef(null);
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoNext, setCanGoNext] = useState(items.length > 4);
+  const syncControls = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    setCanGoBack(rail.scrollLeft > 4);
+    setCanGoNext(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+  };
+  const move = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth, behavior: "smooth" });
+
+  return (
+    <section className="mb-12 last:mb-0" aria-label={category}>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h3 className="text-lg font-semibold text-white sm:text-xl">{category}</h3>
+        {items.length > 4 && <div className="flex gap-2">
+          <button type="button" onClick={() => move(-1)} disabled={!canGoBack} aria-label={`Projetos anteriores: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft size={18} /></button>
+          <button type="button" onClick={() => move(1)} disabled={!canGoNext} aria-label={`Próximos projetos: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} /></button>
+        </div>}
+      </div>
+      <div ref={railRef} onScroll={syncControls} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={onOpen} className="w-[85%] flex-none snap-start sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]" />)}
+      </div>
+    </section>
+  );
+}
+
 export default function Works({ catalog = false }) {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeFilter, setActiveFilter] = useState(searchParams.get("category") || "All");
   const [selectedProject, setSelectedProject] = useState(null);
@@ -384,14 +421,19 @@ export default function Works({ catalog = false }) {
     .sort((left, right) => left.featuredOrder - right.featuredOrder)
     .slice(0, 4);
   const filters = ["All", ...categories];
-  const visibleProjects = catalog ? projectList : featuredProjects;
-  const filteredProjects = catalog
-    ? visibleProjects.filter((project) => activeFilter === "All" || project.category === activeFilter)
-    : visibleProjects;
+  const visibleProjects = catalog
+    ? activeFilter === "All" ? projectList : projectList.filter((project) => project.category === activeFilter)
+    : featuredProjects;
+  const categoryGroups = categories.map((category) => ({
+    category,
+    items: projectList.filter((project) => project.category === category),
+  }));
 
   return (
     <section id="works" className="py-16 sm:py-20 bg-gray-900/20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {catalog && <Link to="/" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-gray-900/70 px-4 py-2.5 text-sm font-medium text-gray-200 transition hover:border-[#a78bfa]/50 hover:text-[#c4b5fd]"><ArrowLeft size={17} />{t("nav.home")}</Link>}
 
         {/* Título */}
         <motion.div
@@ -401,12 +443,8 @@ export default function Works({ catalog = false }) {
           viewport={{ once: true }}
           className="text-center mb-12 sm:mb-16"
         >
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">
-            {catalog ? "Todos os projetos" : "My Recent Works"}
-          </h2>
-          <p className="text-[#a78bfa]/70 text-sm sm:text-base max-w-xl mx-auto">
-            {catalog ? "Explore os projetos por categoria." : "Transformamos as suas ideias e os seus objetivos num projeto web único."}
-          </p>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-white to-[#a78bfa] bg-clip-text text-transparent">{catalog ? (activeFilter === "All" ? t("works.featured") : t("works.category", { category: activeFilter })) : t("works.title")}</h2>
+          <p className="text-[#a78bfa]/70 text-sm sm:text-base max-w-xl mx-auto">{catalog ? (activeFilter === "All" ? t("works.catalogIntro") : t("works.categoryIntro", { category: activeFilter })) : t("works.intro")}</p>
         </motion.div>
 
         {/* Filtros */}
@@ -424,38 +462,24 @@ export default function Works({ catalog = false }) {
                   : "bg-gray-900/50 border-white/10 text-white/70 hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
                 }`}
             >
-              {filter}
+              {filter === "All" ? t("works.all") : filter}
             </button>
           ))}
         </div>}
 
-        {!catalog && categories.length > 0 && (
-          <nav aria-label="Categorias de projetos" className="mb-10 flex flex-wrap justify-center gap-2">
-            {categories.map((category) => (
-              <Link key={category} to={`/projects?category=${encodeURIComponent(category)}`} className="rounded-full border border-white/10 bg-gray-900/50 px-4 py-2 text-xs text-white/70 transition hover:border-[#a78bfa]/50 hover:text-[#c4b5fd]">
-                {category}
-              </Link>
-            ))}
-          </nav>
-        )}
+        {catalog ? <div>
+          {visibleProjects.length > 0
+            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} />
+            : <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
+        </div> : <div>
+          {categoryGroups.map(({ category, items }) => <CategoryCarousel key={category} category={category} items={items} onOpen={setSelectedProject} />)}
+          {categoryGroups.length === 0 && <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
+        </div>}
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {filteredProjects.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} onOpen={setSelectedProject} />
-          ))}
-
-          {filteredProjects.length === 0 && (
-            <p className="text-center text-white/50 col-span-full py-12">
-              Nenhum projeto encontrado
-            </p>
-          )}
-        </div>
-
-        {!catalog && projectList.length > featuredProjects.length && (
+        {!catalog && (
           <div className="mt-10 text-center">
             <Link to="/projects" className="inline-flex rounded-full border border-[#a78bfa]/50 px-6 py-3 text-sm font-semibold text-[#c4b5fd] transition hover:bg-[#a78bfa]/15">
-              Ver todos os projetos
+              {t("works.explore")}
             </Link>
           </div>
         )}
