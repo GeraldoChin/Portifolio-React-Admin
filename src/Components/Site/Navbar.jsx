@@ -91,12 +91,12 @@ export default function Navbar() {
           className={`fixed top-0 left-0 w-full z-50 ${headerBg} backdrop-blur shadow-md transition-colors`}
         >
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div   onClick={() => navigate("/admin")} className="flex items-center gap-3 font-bold text-white text-lg">
+            <button type="button" aria-label={t("nav.home")} onClick={() => navigate("/")} className="flex items-center gap-3 border-0 bg-transparent p-0 text-lg font-bold text-white">
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-purple-600 text-2xl">
                 G
               </div>
               <span>Geraldo Chin</span>
-            </div>
+            </button>
 
             <ul className="hidden md:flex items-center gap-8">
               {filteredNavItems.map((item) => (
