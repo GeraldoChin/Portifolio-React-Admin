@@ -5,6 +5,7 @@ import {
   SiReact, SiNodedotjs, SiMongodb, SiTailwindcss,
   SiNextdotjs, SiTypescript, SiMysql, SiFigma,
   SiWordpress, SiJavascript, SiPhp, SiShopify, SiNestjs, SiDocker, SiPostgresql,
+  SiHtml5, SiCss3, SiCodeigniter, SiPython, SiCplusplus,
 } from "react-icons/si";
 import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft, Code2 } from "lucide-react";
 import { useLanguage } from "../../lib/LanguageContext";
@@ -19,11 +20,16 @@ const TECH_MAP = {
   MongoDB:     { icon: SiMongodb,     color: "#47A248", label: "MongoDB"     },
   Tailwind:    { icon: SiTailwindcss, color: "#38BDF8", label: "Tailwind"    },
   "Next.js":   { icon: SiNextdotjs,   color: "#ffffff", label: "Next.js"     },
+  CodeIgniter: { icon: SiCodeigniter, color: "#EF4223", label: "CodeIgniter" },
   TypeScript:  { icon: SiTypescript,  color: "#3178C6", label: "TypeScript"  },
   MySQL:       { icon: SiMysql,       color: "#4479A1", label: "MySQL"       },
   Figma:       { icon: SiFigma,       color: "#F24E1E", label: "Figma"       },
   WordPress:   { icon: SiWordpress,   color: "#21759B", label: "WordPress"   },
+  HTML:        { icon: SiHtml5,       color: "#E34F26", label: "HTML"        },
+  CSS:         { icon: SiCss3,        color: "#1572B6", label: "CSS"         },
   JavaScript:  { icon: SiJavascript,  color: "#F7DF1E", label: "JavaScript"  },
+  Python:      { icon: SiPython,      color: "#3776AB", label: "Python"      },
+  "C++":       { icon: SiCplusplus,   color: "#00599C", label: "C++"         },
   PHP:         { icon: SiPhp,         color: "#8892BF", label: "PHP"         },
   Shopify:     { icon: SiShopify,     color: "#95BF47", label: "Shopify"     },
 };
@@ -468,7 +474,7 @@ export default function Works({ catalog = false }) {
     .filter((project) => project.featured)
     .sort((left, right) => left.featuredOrder - right.featuredOrder)
     .slice(0, 4);
-  const filters = ["All", ...(catalog ? categories : [...new Set(featuredProjects.map((project) => project.category))])];
+  const filters = ["All", ...categories];
   const visibleProjects = catalog
     ? activeFilter === "All" ? projectList : projectList.filter((project) => project.category === activeFilter)
     : featuredProjects.filter((project) => activeFilter === "All" || project.category === activeFilter);
@@ -494,20 +500,30 @@ export default function Works({ catalog = false }) {
         {/* Filtros */}
         <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
           {filters.map(filter => (
-            <button
-              key={filter}
-              onClick={() => {
-                setActiveFilter(filter);
-                if (catalog) setSearchParams(filter === "All" ? {} : { category: filter });
-              }}
-              className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
-                ${activeFilter === filter
-                  ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
-                  : "bg-gray-900/50 border-white/10 text-white/70 hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
-                }`}
-            >
-              {filter === "All" ? t("works.all") : filter}
-            </button>
+            !catalog && filter !== "All" ? (
+              <Link
+                key={filter}
+                to={`/projects?category=${encodeURIComponent(filter)}`}
+                className="rounded-full border border-gray-800 bg-gray-900/50 px-4 py-1.5 text-xs text-white/70 transition hover:border-[#a78bfa]/40 hover:text-[#a78bfa] sm:px-5 sm:py-2 sm:text-sm"
+              >
+                {filter}
+              </Link>
+            ) : (
+              <button
+                key={filter}
+                onClick={() => {
+                  setActiveFilter(filter);
+                  if (catalog) setSearchParams(filter === "All" ? {} : { category: filter });
+                }}
+                className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
+                  ${activeFilter === filter
+                    ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
+                    : "bg-gray-900/50 border-white/10 text-white/70 hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
+                  }`}
+              >
+                {filter === "All" ? t("works.all") : filter}
+              </button>
+            )
           ))}
         </div>
 

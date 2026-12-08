@@ -28,6 +28,7 @@ const projectImageUrl = (image) => {
 };
 
 const PROJECTS_PER_PAGE = 6;
+const DEFAULT_TECHNOLOGIES = ["HTML", "CSS", "JavaScript", "Next.js", "CodeIgniter", "Python", "C++"];
 const parseTechnology = (value) => {
   if (value && typeof value === "object" && value.name) return { name: value.name, iconUrl: value.iconUrl || "" };
   if (typeof value !== "string") return null;
@@ -94,7 +95,10 @@ export default function ProjectsPage() {
     customTechIconUrl: "",
   });
 
-  const existingTechnologies = [...new Map(projects.flatMap((project) => (project.techs || []).map(parseTechnology).filter(Boolean)).map((technology) => [technology.name.toLowerCase(), technology])).values()];
+  const existingTechnologies = [...new Map([
+    ...DEFAULT_TECHNOLOGIES.map((name) => ({ name, iconUrl: "" })),
+    ...projects.flatMap((project) => (project.techs || []).map(parseTechnology).filter(Boolean)),
+  ].map((technology) => [technology.name.toLowerCase(), technology])).values()];
 
   const addTechnology = (technology) => {
     const name = technology?.name?.trim();
