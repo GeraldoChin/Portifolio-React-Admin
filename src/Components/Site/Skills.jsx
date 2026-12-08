@@ -1,6 +1,12 @@
 import { useRef, useEffect, useState } from "react";
 import { FaQuestionCircle, FaReact, FaHtml5, FaCss3Alt, FaNodeJs } from "react-icons/fa";
 import { SiTailwindcss, SiJavascript, SiTypescript } from "react-icons/si";
+import {
+  SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiHtml5, SiCss3, SiPhp,
+  SiMysql, SiMongodb, SiPostgresql, SiDocker, SiPython, SiCplusplus,
+  SiCodeigniter, SiFigma, SiWordpress, SiShopify,
+} from "react-icons/si";
+import { Code2 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 import { API_BASE_URL } from "../../lib/api";
 import { useLanguage } from "../../lib/LanguageContext";
@@ -16,6 +22,49 @@ const Icons = {
   FaNodeJs:      { Icon: FaNodeJs,      color: "#68A063" }, // Node.js verde
 };
 
+const technologyIcons = {
+  react: { Icon: SiReact, color: "#61DAFB" },
+  "react native": { Icon: SiReact, color: "#61DAFB" },
+  html: { Icon: SiHtml5, color: "#E34F26" },
+  html5: { Icon: SiHtml5, color: "#E34F26" },
+  css: { Icon: SiCss3, color: "#1572B6" },
+  css3: { Icon: SiCss3, color: "#1572B6" },
+  javascript: { Icon: SiJavascript, color: "#F7DF1E" },
+  js: { Icon: SiJavascript, color: "#F7DF1E" },
+  typescript: { Icon: SiTypescript, color: "#3178C6" },
+  "node.js": { Icon: SiNodedotjs, color: "#68A063" },
+  nestjs: { Icon: SiNestjs, color: "#E0234E" },
+  "next.js": { Icon: SiNextdotjs, color: "#FFFFFF" },
+  nextjs: { Icon: SiNextdotjs, color: "#FFFFFF" },
+  tailwind: { Icon: SiTailwindcss, color: "#38BDF8" },
+  tailwindcss: { Icon: SiTailwindcss, color: "#38BDF8" },
+  php: { Icon: SiPhp, color: "#8892BF" },
+  mysql: { Icon: SiMysql, color: "#4479A1" },
+  mongodb: { Icon: SiMongodb, color: "#47A248" },
+  postgresql: { Icon: SiPostgresql, color: "#4169E1" },
+  docker: { Icon: SiDocker, color: "#2496ED" },
+  python: { Icon: SiPython, color: "#3776AB" },
+  "c++": { Icon: SiCplusplus, color: "#00599C" },
+  codeigniter: { Icon: SiCodeigniter, color: "#EF4223" },
+  figma: { Icon: SiFigma, color: "#F24E1E" },
+  wordpress: { Icon: SiWordpress, color: "#21759B" },
+  shopify: { Icon: SiShopify, color: "#95BF47" },
+};
+
+function normalizeTechnology(value) {
+  if (value && typeof value === "object" && value.name) {
+    return { name: value.name.trim(), iconUrl: value.iconUrl || "" };
+  }
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = JSON.parse(value);
+    if (parsed && typeof parsed === "object" && parsed.name) {
+      return { name: parsed.name.trim(), iconUrl: parsed.iconUrl || "" };
+    }
+  } catch {}
+  return { name: value.trim(), iconUrl: "" };
+}
+
 export default function Skills() {
   const { t } = useLanguage();
   // 🔹 Dados estáticos das skills
@@ -28,11 +77,29 @@ export default function Skills() {
     // { name: "TypeScript", icon: "SiTypescript", percent: 80 },
     { name: "Node.js", icon: "FaNodeJs", percent: 40 },
   ]);
+  const [projectTechnologies, setProjectTechnologies] = useState([]);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/skills`)
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
       .then(setSkills)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/projects`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
+      .then((projects) => {
+        const unique = new Map();
+        projects.flatMap((project) => project.techs || [])
+          .map(normalizeTechnology)
+          .filter((technology) => technology?.name)
+          .forEach((technology) => {
+            const key = technology.name.toLocaleLowerCase();
+            if (!unique.has(key)) unique.set(key, technology);
+          });
+        setProjectTechnologies([...unique.values()]);
+      })
       .catch(() => {});
   }, []);
 
@@ -98,6 +165,35 @@ export default function Skills() {
             );
           })}
         </div>
+
+        {projectTechnologies.length > 0 && (
+          <div className="mt-20 border-t border-white/5 pt-10">
+            <div className="mb-8 text-center">
+              <h3 className="text-xl font-semibold text-white sm:text-2xl">{t("skills.projectTechsTitle")}</h3>
+              <p className="mt-2 text-sm text-purple-300">{t("skills.projectTechsIntro")}</p>
+            </div>
+            <div className="technology-marquee" tabIndex={0} aria-label={projectTechnologies.map((technology) => technology.name).join(", ")}>
+              <div className="technology-marquee-track" style={{ animationDuration: `${Math.max(24, projectTechnologies.length * 4)}s` }}>
+                {[0, 1].map((copy) => (
+                  <div key={copy} className="technology-marquee-group" aria-hidden={copy === 1}>
+                    {projectTechnologies.map((technology) => {
+                      const icon = technologyIcons[technology.name.toLocaleLowerCase()];
+                      const Icon = icon?.Icon || Code2;
+                      return (
+                        <div key={`${copy}-${technology.name}`} className="technology-marquee-item" title={technology.name}>
+                          {technology.iconUrl
+                            ? <img src={technology.iconUrl} alt="" className="h-5 w-5 shrink-0 object-contain" />
+                            : <Icon size={20} style={{ color: icon?.color || "#a78bfa" }} className="shrink-0" />}
+                          <span>{technology.name}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

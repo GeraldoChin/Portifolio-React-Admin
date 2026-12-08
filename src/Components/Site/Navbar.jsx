@@ -112,7 +112,7 @@ export default function Navbar() {
               <li>
                 <button
                   onClick={() => navigate("/hireme")}
-                  className="flex-shrink-0 flex items-center gap-2 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] hover:opacity-90 px-6 py-3 rounded-full font-semibold text-sm transition-all hover:shadow-[0_0_24px_rgba(167,139,250,0.4)] self-start sm:self-auto"
+                  className="cursor-pointer rounded-full border border-white/15 bg-gray-900 px-3 py-2 text-xs font-semibold text-white outline-none transition hover:border-violet-400 focus:ring-2 focus:ring-violet-400"
                 >
                   {t("nav.hire")}
                 </button>
@@ -161,7 +161,7 @@ export default function Navbar() {
                   <li>
                     <button
                       onClick={() => navigate("/hireme")}
-                      className="bg-purple-500 hover:bg-purple-600 text-white font-bold px-6 py-2 rounded-full transition block text-center w-full"
+                      className="cursor-pointer rounded-full border border-white/15 bg-gray-900 px-3 py-2 text-xs font-semibold text-white outline-none transition hover:border-violet-400 focus:ring-2 focus:ring-violet-400"
                     >
                       {t("nav.hire")}
                     </button>

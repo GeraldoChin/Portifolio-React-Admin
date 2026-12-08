@@ -22,6 +22,7 @@ model Project {
   githubUrl   String?
   featured    Boolean  @default(false)
   featuredOrder Int      @default(0)
+  categoryFeatured Boolean @default(false)
   sortOrder   Int      @default(0)
   categoryRef ProjectCategory @relation(fields: [category], references: [name], onDelete: Restrict, onUpdate: Cascade)
   createdAt   DateTime @default(now())
@@ -29,6 +30,7 @@ model Project {
 
   @@index([featured, sortOrder])
   @@index([featured, featuredOrder])
+  @@index([category, categoryFeatured, sortOrder])
   @@index([category])
 }
 

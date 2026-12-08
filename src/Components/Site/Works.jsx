@@ -7,7 +7,7 @@ import {
   SiWordpress, SiJavascript, SiPhp, SiShopify, SiNestjs, SiDocker, SiPostgresql,
   SiHtml5, SiCss3, SiCodeigniter, SiPython, SiCplusplus,
 } from "react-icons/si";
-import { X, Images, Globe, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft, Code2 } from "lucide-react";
+import { X, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft, Code2 } from "lucide-react";
 import { useLanguage } from "../../lib/LanguageContext";
 
 const TECH_MAP = {
@@ -110,13 +110,10 @@ function TechPill({ name }) {
 }
 
 // ---------------------------------------------------------------------------
-// MODAL — duas abas: Fotos (galeria) e Site (iframe com fallback)
+// Modal da galeria com acesso externo opcional ao projeto
 // ---------------------------------------------------------------------------
 function ProjectModal({ project, onClose }) {
-  const [tab, setTab] = useState("photos"); // "photos" | "site"
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [iframeFailed, setIframeFailed] = useState(false);
-  const [iframeLoading, setIframeLoading] = useState(true);
 
   // Fecha com ESC
   useEffect(() => {
@@ -128,15 +125,6 @@ function ProjectModal({ project, onClose }) {
       document.body.style.overflow = "";
     };
   }, [onClose]);
-
-  // Se o iframe não avisar "load" em X segundos, assumimos bloqueio (X-Frame-Options)
-  useEffect(() => {
-    if (tab !== "site") return;
-    setIframeLoading(true);
-    setIframeFailed(false);
-    const timeout = setTimeout(() => setIframeFailed(true), 4000);
-    return () => clearTimeout(timeout);
-  }, [tab, project]);
 
   const images = project.images?.length ? project.images : [project.image];
 
@@ -182,34 +170,9 @@ function ProjectModal({ project, onClose }) {
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-2 px-5 sm:px-6 pt-4 flex-shrink-0">
-          <button
-            onClick={() => setTab("photos")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200
-              ${tab === "photos"
-                ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
-                : "bg-gray-800/50 border-white/10 text-white/60 hover:text-white hover:border-white/20"}`}
-          >
-            <Images size={14} /> Fotos
-          </button>
-          {project.liveUrl && (
-            <button
-              onClick={() => setTab("site")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200
-                ${tab === "site"
-                  ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
-                  : "bg-gray-800/50 border-white/10 text-white/60 hover:text-white hover:border-white/20"}`}
-            >
-              <Globe size={14} /> Site Ao Vivo
-            </button>
-          )}
-        </div>
-
         {/* Conteúdo */}
         <div className="flex-1 min-h-0 p-5 sm:p-6 overflow-y-auto">
-          {tab === "photos" && (
-            <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
               <div className="relative w-full aspect-video bg-gray-950 rounded-xl overflow-hidden border border-white/8">
                 <img
                   src={resolveProjectImage(images[photoIndex])}
@@ -250,58 +213,18 @@ function ProjectModal({ project, onClose }) {
                   ))}
                 </div>
               )}
-            </div>
-          )}
-
-          {tab === "site" && (
-            <div className="relative w-full h-[60vh] rounded-xl overflow-hidden border border-white/8 bg-gray-950">
-              {iframeLoading && !iframeFailed && (
-                <div className="absolute inset-0 flex items-center justify-center text-white/40 text-sm">
-                  Carregando site...
-                </div>
-              )}
-
-              {iframeFailed ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6">
-                  <Globe size={28} className="text-white/30" />
-                  <p className="text-white/60 text-sm max-w-sm">
-                    Este site não permite ser exibido dentro de outra página
-                    (restrição de segurança do próprio site).
-                  </p>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#a78bfa]/20 text-[#a78bfa] border border-[#a78bfa]/40 text-sm hover:bg-[#a78bfa]/30 transition-colors"
-                  >
-                    Abrir em nova aba <ExternalLink size={14} />
-                  </a>
-                </div>
-              ) : (
-                <iframe
-                  key={project.liveUrl}
-                  src={project.liveUrl}
-                  title={`${project.title} — site ao vivo`}
-                  className="w-full h-full"
-                  onLoad={() => setIframeLoading(false)}
-                  onError={() => setIframeFailed(true)}
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                />
-              )}
-            </div>
-          )}
+          </div>
         </div>
 
-        {/* Footer com link direto (sempre visível na aba site) */}
-        {tab === "site" && project.liveUrl && !iframeFailed && (
+        {project.liveUrl && (
           <div className="px-5 sm:px-6 py-3 border-t border-white/8 flex justify-end flex-shrink-0">
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-xs text-white/50 hover:text-[#a78bfa] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#a78bfa]/20 px-4 py-2 text-sm text-[#c4b5fd] transition-colors hover:bg-[#a78bfa]/30"
             >
-              Abrir em nova aba <ExternalLink size={12} />
+              Abrir projeto <ExternalLink size={14} />
             </a>
           </div>
         )}
@@ -378,13 +301,13 @@ function ProjectCard({ project, index, onOpen, className = "" }) {
   );
 }
 
-function CategoryCarousel({ category, items, onOpen, gridPages = false, showControls = false }) {
+function CategoryCarousel({ category, items, onOpen, gridPages = false, showControls = false, pageSize = 4 }) {
   const railRef = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoNextScroll, setCanGoNext] = useState(items.length > 4);
   const [activePage, setActivePage] = useState(0);
   const [activePageHeight, setActivePageHeight] = useState(null);
-  const pageCount = gridPages ? Math.ceil(items.length / 4) : 0;
+  const pageCount = gridPages ? Math.ceil(items.length / pageSize) : 0;
   const previousDisabled = gridPages ? activePage === 0 : !canGoBack;
   const canGoNext = gridPages ? activePage < pageCount - 1 : canGoNextScroll;
   const nextDisabled = !canGoNext;
@@ -427,14 +350,14 @@ function CategoryCarousel({ category, items, onOpen, gridPages = false, showCont
         <div ref={railRef} style={{ transform: `translateX(-${activePage * 100}%)` }} className="flex w-full items-start transition-transform duration-500 ease-out">
           {Array.from({ length: pageCount }, (_, page) => (
             <div key={page} className="grid h-fit w-full min-w-full flex-none content-start items-start grid-cols-1 gap-6 md:grid-cols-2">
-              {items.slice(page * 4, page * 4 + 4).map((project, index) => <ProjectCard key={project.id} project={project} index={page * 4 + index} onOpen={onOpen} className="w-full self-start" />)}
+              {items.slice(page * pageSize, page * pageSize + pageSize).map((project, index) => <ProjectCard key={project.id} project={project} index={page * pageSize + index} onOpen={onOpen} className="w-full self-start" />)}
             </div>
           ))}
         </div>
       </div> : <div ref={railRef} onScroll={syncControls} className="flex w-full snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={onOpen} className="w-[85%] flex-none snap-start sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]" />)}
       </div>}
-      {showControls && items.length >= 4 && <div className="mt-1 flex justify-end gap-2">
+      {showControls && items.length > pageSize && <div className="mt-1 flex justify-end gap-2">
         <button type="button" onClick={() => move(-1)} disabled={previousDisabled} aria-label={`Projetos anteriores: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft size={18} /></button>
         <button type="button" onClick={() => move(1)} disabled={!canGoNext} aria-label={`Próximos projetos: ${category}`} className="rounded-full border border-white/10 bg-gray-900 p-2.5 text-white transition hover:border-violet-400/60 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} /></button>
       </div>}
@@ -475,9 +398,22 @@ export default function Works({ catalog = false }) {
     .sort((left, right) => left.featuredOrder - right.featuredOrder)
     .slice(0, 4);
   const filters = ["All", ...categories];
+  const sortByCategoryHighlights = (items) => [...items].sort((left, right) =>
+    Number(right.categoryFeatured) - Number(left.categoryFeatured)
+      || left.sortOrder - right.sortOrder
+      || new Date(right.createdAt || 0) - new Date(left.createdAt || 0)
+  );
   const visibleProjects = catalog
-    ? activeFilter === "All" ? projectList : projectList.filter((project) => project.category === activeFilter)
-    : featuredProjects.filter((project) => activeFilter === "All" || project.category === activeFilter);
+    ? activeFilter === "All"
+      ? [...projectList].sort((left, right) => Number(right.featured) - Number(left.featured)
+        || (left.featured && right.featured ? left.featuredOrder - right.featuredOrder : 0)
+        || Number(right.categoryFeatured) - Number(left.categoryFeatured)
+        || left.sortOrder - right.sortOrder
+        || new Date(right.createdAt || 0) - new Date(left.createdAt || 0))
+      : sortByCategoryHighlights(projectList.filter((project) => project.category === activeFilter))
+    : activeFilter === "All"
+      ? featuredProjects
+      : sortByCategoryHighlights(projectList.filter((project) => project.category === activeFilter && project.categoryFeatured));
 
   return (
     <section id="works" className="py-16 sm:py-20 bg-gray-900/20">
@@ -500,40 +436,30 @@ export default function Works({ catalog = false }) {
         {/* Filtros */}
         <div className="flex justify-center gap-2 sm:gap-3 mb-10 sm:mb-12 flex-wrap">
           {filters.map(filter => (
-            !catalog && filter !== "All" ? (
-              <Link
-                key={filter}
-                to={`/projects?category=${encodeURIComponent(filter)}`}
-                className="rounded-full border border-gray-800 bg-gray-900/50 px-4 py-1.5 text-xs text-white/70 transition hover:border-[#a78bfa]/40 hover:text-[#a78bfa] sm:px-5 sm:py-2 sm:text-sm"
-              >
-                {filter}
-              </Link>
-            ) : (
-              <button
-                key={filter}
-                onClick={() => {
-                  setActiveFilter(filter);
-                  if (catalog) setSearchParams(filter === "All" ? {} : { category: filter });
-                }}
-                className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
-                  ${activeFilter === filter
-                    ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
-                    : "bg-gray-900/50 border-white/10 text-white/70 hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
-                  }`}
-              >
-                {filter === "All" ? t("works.all") : filter}
-              </button>
-            )
+            <button
+              key={filter}
+              onClick={() => {
+                setActiveFilter(filter);
+                if (catalog) setSearchParams(filter === "All" ? {} : { category: filter });
+              }}
+              className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm transition-all duration-200
+                ${activeFilter === filter
+                  ? "bg-[#a78bfa]/20 text-[#a78bfa] border-[#a78bfa]/40"
+                  : "bg-gray-900/50 border-white/10 text-white/70 hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
+                }`}
+            >
+              {filter === "All" ? t("works.all") : filter}
+            </button>
           ))}
         </div>
 
         {catalog ? <div>
           {visibleProjects.length > 0
-            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages showControls />
-            : <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
+            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages showControls pageSize={6} />
+            : <p className="py-12 text-center text-white/50">{activeFilter === "All" ? t("works.empty") : `Ainda não há projetos destacados em ${activeFilter}.`}</p>}
         </div> : <div>
           {visibleProjects.length > 0
-            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages />
+            ? <CategoryCarousel key={activeFilter} category={activeFilter === "All" ? t("works.featured") : activeFilter} items={visibleProjects} onOpen={setSelectedProject} gridPages pageSize={4} />
             : <p className="py-12 text-center text-white/50">{t("works.empty")}</p>}
         </div>}
 

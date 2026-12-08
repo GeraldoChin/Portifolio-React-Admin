@@ -17,6 +17,7 @@ export class CreateProjectDto {
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) liveUrl?: string;
   @IsOptional() @ValidateIf((_o, value) => value !== '') @IsUrl({ require_protocol: true }) githubUrl?: string;
   @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean() featured?: boolean;
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean() categoryFeatured?: boolean;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(3) featuredOrder?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(9) coverImageIndex?: number;
   @IsOptional() @IsInt() @Min(0) sortOrder?: number;

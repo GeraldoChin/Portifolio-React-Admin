@@ -85,6 +85,7 @@ export default function ProjectsPage() {
     status: "Planejado",
     featured: false,
     featuredOrder: "0",
+    categoryFeatured: false,
     showLiveSite: false,
     liveUrl: "",
     images: [],
@@ -169,6 +170,7 @@ export default function ProjectsPage() {
         status: project.status,
         featured: project.featured,
         featuredOrder: String(project.featuredOrder || 0),
+        categoryFeatured: project.categoryFeatured || false,
         showLiveSite: Boolean(project.liveUrl),
         liveUrl: project.liveUrl || "",
         images: projectImages,
@@ -187,6 +189,7 @@ export default function ProjectsPage() {
         status: "Planejado",
         featured: false,
         featuredOrder: "0",
+        categoryFeatured: false,
         showLiveSite: false,
         liveUrl: "",
         images: [],
@@ -210,6 +213,7 @@ export default function ProjectsPage() {
       status: "Planejado",
       featured: false,
       featuredOrder: "0",
+      categoryFeatured: false,
       showLiveSite: false,
       liveUrl: "",
       images: [],
@@ -232,6 +236,7 @@ export default function ProjectsPage() {
     data.append("status", formData.status);
     data.append("featured", String(formData.featured));
     data.append("featuredOrder", formData.featuredOrder);
+    data.append("categoryFeatured", String(formData.categoryFeatured));
     data.append("liveUrl", formData.showLiveSite ? formData.liveUrl.trim() : "");
     formData.images.forEach((image) => {
       if (!image.existing && image.file) data.append("images", image.file);
@@ -553,6 +558,11 @@ export default function ProjectsPage() {
                 {[0, 1, 2, 3].map((order) => <option key={order} value={String(order)}>Posição {order + 1}</option>)}
               </select>
             </label>}
+
+            <label className="flex items-center gap-3 text-sm text-gray-200">
+              <input type="checkbox" checked={formData.categoryFeatured} onChange={(event) => setFormData((current) => ({ ...current, categoryFeatured: event.target.checked }))} />
+              Destacar na categoria {formData.category || "selecionada"}
+            </label>
 
             <input
               type="file"
