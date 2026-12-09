@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "prisma migrate deploy && npm run seed:static && nest build",
+   "build": "prisma migrate deploy && nest build",
     "start": "node dist/main.js",
     "dev": "node ./scripts/start-dev.cjs",
     "start:dev": "node ./scripts/start-dev.cjs",
