@@ -22,6 +22,15 @@ const Icons = {
   FaNodeJs:      { Icon: FaNodeJs,      color: "#68A063" }, // Node.js verde
 };
 
+const DEFAULT_SKILLS = [
+  { name: "React", icon: "FaReact", percent: 50 },
+  { name: "HTML5", icon: "FaHtml5", percent: 85 },
+  { name: "CSS3", icon: "FaCss3Alt", percent: 65 },
+  { name: "TailwindCSS", icon: "SiTailwindcss", percent: 85 },
+  { name: "JavaScript", icon: "SiJavascript", percent: 40 },
+  { name: "Node.js", icon: "FaNodeJs", percent: 40 },
+];
+
 const technologyIcons = {
   react: { Icon: SiReact, color: "#61DAFB" },
   "react native": { Icon: SiReact, color: "#61DAFB" },
@@ -68,21 +77,16 @@ function normalizeTechnology(value) {
 export default function Skills() {
   const { t } = useLanguage();
   // 🔹 Dados estáticos das skills
-  const [skills, setSkills] = useState([
-    { name: "React", icon: "FaReact", percent: 50 },
-    { name: "HTML5", icon: "FaHtml5", percent: 85 },
-    { name: "CSS3", icon: "FaCss3Alt", percent: 65 },
-    { name: "TailwindCSS", icon: "SiTailwindcss", percent: 85 },
-    { name: "JavaScript", icon: "SiJavascript", percent: 40 },
-    // { name: "TypeScript", icon: "SiTypescript", percent: 80 },
-    { name: "Node.js", icon: "FaNodeJs", percent: 40 },
-  ]);
+  const [skills, setSkills] = useState(DEFAULT_SKILLS);
   const [projectTechnologies, setProjectTechnologies] = useState([]);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/skills`)
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("API unavailable")))
-      .then(setSkills)
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setSkills(data);
+        else setSkills(DEFAULT_SKILLS);
+      })
       .catch(() => {});
   }, []);
 
