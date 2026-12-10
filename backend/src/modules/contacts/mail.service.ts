@@ -39,7 +39,7 @@ export class MailService {
     const name = oneLine(dto.name);
     const subject = oneLine(dto.subject);
     await transporter.sendMail({
-      from: `"Portfolio" <${process.env.SMTP_USER}>`,
+      from: `"${process.env.MAIL_FROM_NAME || 'Geraldo Chin'}" <${process.env.SMTP_USER}>`,
       to,
       replyTo: dto.email,
       subject: `Novo contacto: ${subject}`,
