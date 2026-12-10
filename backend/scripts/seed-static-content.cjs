@@ -102,7 +102,12 @@ async function main() {
 
   const experiences = variable('src/Components/Site/Experience.jsx', 'experienceData').map(({ id, ...item }, sortOrder) => ({ ...item, sortOrder }));
   const education = variable('src/Components/Site/Experience.jsx', 'educationData').map(({ id, ...item }, sortOrder) => ({ ...item, sortOrder }));
-  const skills = initialStateArray('src/Components/Site/Skills.jsx').map(({ id, ...item }, sortOrder) => ({ ...item, sortOrder }));
+  const skills = variable('src/Components/Site/Skills.jsx', 'DEFAULT_SKILLS').map(({ id, ...item }, sortOrder) => ({
+    ...item,
+    iconUrl: item.iconUrl || null,
+    placement: item.placement || 'static',
+    sortOrder,
+  }));
   const testimonials = initialStateArray('src/Components/Site/testemonials.jsx').map((item, sortOrder) => ({
     name: item.name,
     company: item.company,

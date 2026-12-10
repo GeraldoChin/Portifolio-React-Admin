@@ -18,6 +18,7 @@ import {
   Legend,
   ResponsiveContainer
 } from "recharts";
+import { TECHNOLOGY_OPTIONS } from "../../lib/technologyCatalog";
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5001/api"}/projects`;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -28,7 +29,6 @@ const projectImageUrl = (image) => {
 };
 
 const PROJECTS_PER_PAGE = 6;
-const DEFAULT_TECHNOLOGIES = ["HTML", "CSS", "JavaScript", "Next.js", "CodeIgniter", "Python", "C++"];
 const parseTechnology = (value) => {
   if (value && typeof value === "object" && value.name) return { name: value.name, iconUrl: value.iconUrl || "" };
   if (typeof value !== "string") return null;
@@ -97,7 +97,7 @@ export default function ProjectsPage() {
   });
 
   const existingTechnologies = [...new Map([
-    ...DEFAULT_TECHNOLOGIES.map((name) => ({ name, iconUrl: "" })),
+    ...TECHNOLOGY_OPTIONS.map((name) => ({ name, iconUrl: "" })),
     ...projects.flatMap((project) => (project.techs || []).map(parseTechnology).filter(Boolean)),
   ].map((technology) => [technology.name.toLowerCase(), technology])).values()];
 

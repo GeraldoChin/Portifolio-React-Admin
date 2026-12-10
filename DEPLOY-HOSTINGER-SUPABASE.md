@@ -41,6 +41,8 @@ npm run prisma:migrate && npm run build
 
 Guarde e faça redeploy para aplicar as migrações Prisma. O comando de início já está definido no `package.json` como `node dist/main.js`.
 
+A migração `20261210130000_skill_display_placement` cria a escolha entre a grelha estática e a faixa horizontal, repõe as seis tecnologias estáticas caso ainda não existam e transfere para a faixa as tecnologias já usadas nos projetos. Depois do redeploy, a página **Admin → Skills** permite editar, remover e mudar as tecnologias de secção.
+
 ## 3. Carregar o conteúdo inicial
 
 Depois de aplicar as migrações, execute o seed estático uma vez a partir da pasta raiz do repositório, apontando temporariamente `DATABASE_URL` para o Supabase:
