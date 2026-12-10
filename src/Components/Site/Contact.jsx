@@ -66,21 +66,6 @@ export default function Contact() {
       });
       if (!contactResponse.ok) throw new Error("Não foi possível guardar a mensagem. Tente novamente.");
 
-      const apiUrl = import.meta.env.VITE_CONTACT_API_URL || "/api/contact";
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          subject: formData.get("subject"),
-          message: formData.get("message"),
-          website: formData.get("website"),
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Não foi possível enviar a mensagem.");
-
       form.reset();
       setStatus({ type: "success", message: t("contact.success") });
     } catch (error) {
