@@ -72,7 +72,8 @@ export default function Hero() {
           >
             <motion.a
               whileHover={{ scale: 1.05 }}
-              href="#"
+              href="/cv.pdf"
+              download="Geraldo-Chin-CV.pdf"
               className="
                 inline-flex items-center gap-2
                 px-5 py-3 sm:px-6 sm:py-3 md:px-8 md:py-4

@@ -387,7 +387,7 @@ export default function AboutPage() {
             <div className="mt-10">
               <p className="text-gray-500 text-sm mb-4">{t("about.question")}</p>
               <a
-                href="#contact"
+                href="/#contact"
                 className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 px-8 py-3 rounded-full font-semibold text-sm transition-all hover:scale-105 hover:shadow-[0_0_28px_rgba(168,85,247,0.4)]"
               >
               {t("about.talk")}

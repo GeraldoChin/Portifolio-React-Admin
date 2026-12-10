@@ -385,7 +385,7 @@ export default function ResumePage() {
                   CV em PDF
                 </a>
                 <a
-                  href="#contact"
+                  href="/#contact"
                   className="flex items-center gap-2 bg-gradient-to-r from-[#a78bfa] to-[#6b3ff0] hover:opacity-90 px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all hover:shadow-[0_0_24px_rgba(167,139,250,0.35)]"
                 >
                   Contactar

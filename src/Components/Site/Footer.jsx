@@ -32,12 +32,12 @@ export default function Footer() {
         {/* Navigation Links */}
         <div className="flex flex-wrap justify-center gap-6 mb-4">
           {[
-            ["Home", "nav.home"], ["About", "nav.about"], ["Service", "nav.services"],
-            ["Resume", "nav.resume"], ["Skills", "skills.title"], ["Contact", "nav.contact"],
-          ].map(([link, key]) => (
+            ["/", "nav.home"], ["/about", "nav.about"], ["/#service", "nav.services"],
+            ["/resume", "nav.resume"], ["/#skills", "skills.title"], ["/#contact", "nav.contact"],
+          ].map(([href, key]) => (
             <a
               key={key}
-              href={`#${link.toLowerCase()}`}
+              href={href}
               className="text-[#a78bfa] hover:text-white transition"
             >
               {t(key)}

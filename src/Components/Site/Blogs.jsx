@@ -456,7 +456,7 @@ function ArticleModal({ blog, onClose }) {
                   {t("blogs.close")}
                 </button>
                 <a
-                  href="#contact"
+                  href="/#contact"
                   onClick={onClose}
                   className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] text-white text-sm font-medium transition hover:opacity-90"
                 >
