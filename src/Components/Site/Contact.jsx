@@ -4,7 +4,7 @@ import { API_BASE_URL } from "../../lib/api";
 import { useLanguage } from "../../lib/LanguageContext";
 
 export default function Contact() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const infoRef = useRef(null);
   const formRef = useRef(null);
   const [isSending, setIsSending] = useState(false);
@@ -52,22 +52,37 @@ export default function Contact() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const contactMessage = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      subject: formData.get("subject"),
+      message: formData.get("message"),
+      website: formData.get("website"),
+      language,
+    };
+    const contactRecord = Object.fromEntries(
+      Object.entries(contactMessage).filter(([key]) => key !== "language"),
+    );
     try {
       const contactResponse = await fetch(`${API_BASE_URL}/contacts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          subject: formData.get("subject"),
-          message: formData.get("message"),
-          website: formData.get("website"),
-        }),
+        body: JSON.stringify(contactRecord),
       });
       if (!contactResponse.ok) throw new Error("Não foi possível guardar a mensagem. Tente novamente.");
 
+      const emailResponse = await fetch(import.meta.env.VITE_CONTACT_API_URL || "/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contactMessage),
+      });
+      if (!emailResponse.ok) {
+        const result = await emailResponse.json().catch(() => ({}));
+        throw new Error(result.error || "Não foi possível enviar a confirmação por email.");
+      }
+
       form.reset();
-      setStatus({ type: "success", message: t("contact.success") });
+      setStatus({ type: "success", messageKey: "contact.success" });
     } catch (error) {
       setStatus({ type: "error", message: error.message || "Erro de ligação. Tente novamente mais tarde." });
     } finally {
@@ -161,7 +176,7 @@ export default function Contact() {
 
               {status && (
                 <p role="status" aria-live="polite" className={`text-sm ${status.type === "success" ? "text-green-400" : "text-red-400"}`}>
-                  {status.message}
+                  {status.messageKey ? t(status.messageKey) : status.message}
                 </p>
               )}
 

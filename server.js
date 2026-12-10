@@ -45,6 +45,37 @@ function readJson(request) {
   });
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+const acknowledgmentTemplates = {
+  pt: {
+    subject: "Confirmação de receção do seu pedido de contacto",
+    footer: "Portefólio de Geraldo Chin",
+    text: ({ name, subject }) => `Olá ${name},\n\nConfirmamos a receção do seu pedido de contacto com o assunto “${subject}”. A sua mensagem foi registada e será analisada. Entraremos em contacto consigo assim que possível.\n\nCom os melhores cumprimentos,\nGeraldo Chin`,
+    html: ({ name, subject }) => `<p>Olá ${escapeHtml(name)},</p><p>Confirmamos a receção do seu pedido de contacto com o assunto <strong>“${escapeHtml(subject)}”</strong>.</p><p>A sua mensagem foi registada e será analisada. Entraremos em contacto consigo assim que possível.</p><p>Com os melhores cumprimentos,<br><strong>Geraldo Chin</strong></p>`,
+  },
+  en: {
+    subject: "We have received your contact request",
+    footer: "Geraldo Chin's portfolio",
+    text: ({ name, subject }) => `Hello ${name},\n\nThis is to confirm that we have received your contact request regarding “${subject}”. Your message has been recorded and will be reviewed. We will get back to you as soon as possible.\n\nKind regards,\nGeraldo Chin`,
+    html: ({ name, subject }) => `<p>Hello ${escapeHtml(name)},</p><p>This is to confirm that we have received your contact request regarding <strong>“${escapeHtml(subject)}”</strong>.</p><p>Your message has been recorded and will be reviewed. We will get back to you as soon as possible.</p><p>Kind regards,<br><strong>Geraldo Chin</strong></p>`,
+  },
+  es: {
+    subject: "Confirmación de recepción de su solicitud de contacto",
+    footer: "Portafolio de Geraldo Chin",
+    text: ({ name, subject }) => `Hola ${name},\n\nConfirmamos la recepción de su solicitud de contacto sobre “${subject}”. Su mensaje ha sido registrado y será revisado. Nos pondremos en contacto con usted lo antes posible.\n\nAtentamente,\nGeraldo Chin`,
+    html: ({ name, subject }) => `<p>Hola ${escapeHtml(name)},</p><p>Confirmamos la recepción de su solicitud de contacto sobre <strong>“${escapeHtml(subject)}”</strong>.</p><p>Su mensaje ha sido registrado y será revisado. Nos pondremos en contacto con usted lo antes posible.</p><p>Atentamente,<br><strong>Geraldo Chin</strong></p>`,
+  },
+};
+
 const server = createServer(async (request, response) => {
   const origin = request.headers.origin;
   const allowedOrigin = process.env.WEB_ORIGIN;
@@ -80,12 +111,12 @@ const server = createServer(async (request, response) => {
       return respond(response, 429, { error: "Aguarde um pouco antes de enviar outra mensagem." });
     }
 
-    const { name, email, subject, message, website } = await readJson(request);
+    const { name, email, subject, message, website, language } = await readJson(request);
     if (website) return respond(response, 200, { ok: true }); // Honeypot for bots.
     const clean = (value, limit) => typeof value === "string" ? value.trim().slice(0, limit) : "";
-    const senderName = clean(name, 100);
+    const senderName = clean(name, 100).replace(/[\r\n]+/g, " ");
     const senderEmail = clean(email, 254);
-    const mailSubject = clean(subject, 160);
+    const mailSubject = clean(subject, 160).replace(/[\r\n]+/g, " ");
     const mailMessage = clean(message, 5000);
     if (!senderName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || !mailSubject || !mailMessage) {
       return respond(response, 400, { error: "Preencha todos os campos com dados válidos." });
@@ -97,12 +128,31 @@ const server = createServer(async (request, response) => {
       secure: process.env.SMTP_SECURE === "true",
       auth: { user: smtpUser, pass: smtpPass },
     });
+    const fromAddress = process.env.MAIL_FROM || smtpUser;
+    const safeName = escapeHtml(senderName);
+    const safeEmail = escapeHtml(senderEmail);
+    const safeSubject = escapeHtml(mailSubject);
+    const safeMessage = escapeHtml(mailMessage).replace(/\r?\n/g, "<br>");
+    const receivedAt = new Date().toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" });
+    const selectedLanguage = ["pt", "en", "es"].includes(language) ? language : "en";
+    const acknowledgment = acknowledgmentTemplates[selectedLanguage];
+
     await transporter.sendMail({
-      from: process.env.MAIL_FROM || smtpUser,
+      from: { name: "Geraldo Chin", address: fromAddress },
       to: contactTo,
       replyTo: { name: senderName, address: senderEmail },
-      subject: `[Contacto do site] ${mailSubject}`,
-      text: `Nome: ${senderName}\nEmail: ${senderEmail}\n\n${mailMessage}`,
+      subject: `Novo pedido de contacto: ${mailSubject}`,
+      text: `NOVO PEDIDO DE CONTACTO\n\nNome: ${senderName}\nEmail: ${senderEmail}\nAssunto: ${mailSubject}\nIdioma selecionado: ${selectedLanguage.toUpperCase()}\nRecebido em: ${receivedAt}\n\nMensagem:\n${mailMessage}`,
+      html: `<div style="font-family:Arial,sans-serif;color:#172033;line-height:1.6;max-width:640px;margin:auto"><h2 style="color:#6d45dc">Novo pedido de contacto</h2><table style="width:100%;border-collapse:collapse"><tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">Nome</th><td style="padding:8px;border-bottom:1px solid #ddd">${safeName}</td></tr><tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">Email</th><td style="padding:8px;border-bottom:1px solid #ddd"><a href="mailto:${safeEmail}">${safeEmail}</a></td></tr><tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">Assunto</th><td style="padding:8px;border-bottom:1px solid #ddd">${safeSubject}</td></tr><tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">Idioma</th><td style="padding:8px;border-bottom:1px solid #ddd">${selectedLanguage.toUpperCase()}</td></tr><tr><th align="left" style="padding:8px;border-bottom:1px solid #ddd">Recebido em</th><td style="padding:8px;border-bottom:1px solid #ddd">${escapeHtml(receivedAt)}</td></tr></table><h3>Mensagem</h3><p>${safeMessage}</p></div>`,
+    });
+
+    await transporter.sendMail({
+      from: { name: "Geraldo Chin", address: fromAddress },
+      to: senderEmail,
+      replyTo: { name: "Geraldo Chin", address: contactTo },
+      subject: acknowledgment.subject,
+      text: acknowledgment.text({ name: senderName, subject: mailSubject }),
+      html: `<div style="font-family:Arial,sans-serif;color:#172033;line-height:1.7;max-width:600px;margin:auto;padding:24px"><div style="border-top:4px solid #8b5cf6;padding-top:20px">${acknowledgment.html({ name: senderName, subject: mailSubject })}</div><hr style="border:0;border-top:1px solid #e5e7eb;margin-top:28px"><small style="color:#64748b">${escapeHtml(acknowledgment.footer)}</small></div>`,
     });
     recentSubmissions.set(clientKey, Date.now());
     return respond(response, 200, { ok: true, message: "Mensagem enviada com sucesso." });
