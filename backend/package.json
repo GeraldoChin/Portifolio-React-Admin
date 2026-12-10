@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-   "build": "prisma migrate deploy && nest build",
+    "build": "prisma migrate deploy && nest build",
     "start": "node dist/main.js",
     "dev": "node ./scripts/start-dev.cjs",
     "start:dev": "node ./scripts/start-dev.cjs",
@@ -27,6 +27,7 @@
     "cloudinary": "^2.7.0",
     "dotenv": "^16.6.1",
     "multer": "^2.0.2",
+    "nodemailer": "^10.6.6",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
@@ -36,6 +37,7 @@
     "@types/express": "^5.0.3",
     "@types/multer": "^2.0.0",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "prisma": "^6.19.0",
     "typescript": "^5.8.0"
   },
