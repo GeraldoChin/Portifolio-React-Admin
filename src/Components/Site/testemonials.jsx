@@ -94,7 +94,7 @@ export default function Testimonials() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <FaStar
                     key={i}
-                    className={i < t.rating ? "text-yellow-400" : "text-gray-600"}
+                    className={i < t.rating ? "text-[#a78bfa]" : "text-[#51436f]"}
                   />
                 ))}
               </div>
